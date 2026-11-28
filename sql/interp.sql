@@ -187,5 +187,11 @@ begin
   end if;
 end $$;
 
+-- 서버 열쇠(service_role)는 interp-token · 결제 확인 함수가 씁니다
+grant execute on function public.interp_open(uuid, text, text, text) to service_role;
+grant execute on function public._interp_charge(uuid, boolean, text) to service_role;
+grant execute on function public.interp_credit(uuid, int, text, text, text) to service_role;
+grant execute on function public.interp_sweep() to service_role;
+
 select 'interp ok' as result,
        (select string_agg(code || ' ' || (seconds / 60) || '분 ' || price_krw || '원', ' · ' order by seconds) from interp_products) as products;
