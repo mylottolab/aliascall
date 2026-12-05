@@ -395,10 +395,11 @@ function updateOgTags(p){
 document.getElementById('shareBtn').addEventListener('click', async () => {
   const title = document.getElementById('dTitle').textContent;
   const shareData = { title: T().shareText(title), text: document.getElementById('dDesc').textContent, url: location.href };
-  try {
-    if (navigator.share) { await navigator.share(shareData); return; }
-  } catch (e) { return; }   // 사용자가 취소한 경우 — 아무것도 안 함
-  copyLink();
+  /* 📤 2026-12-05 카카오톡 · 문자 · 밴드 … 고르는 보내기 창 */
+  const o = { title: shareData.title, text: shareData.title, url: shareData.url };
+  if (window.WShare) { WShare.open(o); return; }
+  const sc = document.createElement('script'); sc.src = 'weave_share.js?v=20261205a';
+  sc.onload = () => WShare.open(o); sc.onerror = () => copyLink(); document.head.appendChild(sc);
 });
 document.getElementById('copyLinkBtn').addEventListener('click', copyLink);
 async function copyLink(){

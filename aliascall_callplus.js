@@ -217,8 +217,13 @@
     document.getElementById('acpInvClose').onclick = function(){ sh.remove(); };
     var sb2 = document.getElementById('acpShare');
     if (sb2) sb2.onclick = async function(){
-      try { if (navigator.share) { await navigator.share({ title: t('가림콜 초대', 'Aliascall invite'), url: url }); sh.remove(); return; } } catch (e) {}
-      try { await navigator.clipboard.writeText(url); this.textContent = t('복사했어요 · 문자나 카톡에 붙여 넣으세요', 'Copied'); } catch (e) { prompt('', url); }
+      /* 📤 2026-12-05 카카오톡 · 문자 · 밴드 … 고르는 보내기 창 */
+      var me = this, o = { title: t('가림콜 초대', 'Aliascall invite'), text: t('가림콜 통화에 초대해요. 링크를 누르면 바로 함께 통화해요.', 'Join my Aliascall call.'), url: url };
+      if (window.WShare) { WShare.open(o); return; }
+      var sc = document.createElement('script'); sc.src = 'weave_share.js?v=20261205a';
+      sc.onload = function(){ WShare.open(o); };
+      sc.onerror = async function(){ try { await navigator.clipboard.writeText(url); me.textContent = t('복사했어요 · 문자나 카톡에 붙여 넣으세요', 'Copied'); } catch (e) { prompt('', url); } };
+      document.head.appendChild(sc);
     };
   }
   function addButtons(){
