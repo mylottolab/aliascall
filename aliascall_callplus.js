@@ -220,7 +220,7 @@
       /* 📤 2026-12-05 카카오톡 · 문자 · 밴드 … 고르는 보내기 창 */
       var me = this, o = { title: t('가림콜 초대', 'Aliascall invite'), text: t('가림콜 통화에 초대해요. 링크를 누르면 바로 함께 통화해요.', 'Join my Aliascall call.'), url: url };
       if (window.WShare) { WShare.open(o); return; }
-      var sc = document.createElement('script'); sc.src = 'weave_share.js?v=20261205a';
+      var sc = document.createElement('script'); sc.src = 'weave_share.js?v=20261205b';
       sc.onload = function(){ WShare.open(o); };
       sc.onerror = async function(){ try { await navigator.clipboard.writeText(url); me.textContent = t('복사했어요 · 문자나 카톡에 붙여 넣으세요', 'Copied'); } catch (e) { prompt('', url); } };
       document.head.appendChild(sc);

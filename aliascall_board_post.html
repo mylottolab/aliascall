@@ -398,7 +398,7 @@ document.getElementById('shareBtn').addEventListener('click', async () => {
   /* 📤 2026-12-05 카카오톡 · 문자 · 밴드 … 고르는 보내기 창 */
   const o = { title: shareData.title, text: shareData.title, url: shareData.url };
   if (window.WShare) { WShare.open(o); return; }
-  const sc = document.createElement('script'); sc.src = 'weave_share.js?v=20261205a';
+  const sc = document.createElement('script'); sc.src = 'weave_share.js?v=20261205b';
   sc.onload = () => WShare.open(o); sc.onerror = () => copyLink(); document.head.appendChild(sc);
 });
 document.getElementById('copyLinkBtn').addEventListener('click', copyLink);
