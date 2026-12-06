@@ -145,11 +145,11 @@ td a:hover{text-decoration:underline}
     { id:'wafa', name:'와파', em:'📶', c:'#1E8C7C', srv:'bu', site:'wafa.kr', pkg:'com.weaveapp.wafa', g:'live', a:'live',
       pages:[ { n:'가입 · 구독 · 번호 · 결제', u: BU + 'wafa_admin.html' } ] },
     { id:'baronu', name:'바로너', em:'🙋', c:'#0E7C86', srv:'bu', site:'baronu.kr', pkg:'com.weaveapp.baronu', g:'live', a:'live',
-      pages:[ { n:'회원 · 운영', u: BU + 'alias_admin.html' }, { n:'일일 통계', u: BU + 'burum_admin_stats.html' } ] },
+      pages:[ { n:'일일 통계', u: BU + 'burum_admin_stats.html' }, { n:'가입자 · 결제', u: BU + 'burum_admin_members.html' }, { n:'이용권 주기', u: BU + 'alias_admin.html' } ] },
     { id:'nureum', name:'누름', em:'🔔', c:'#2E7D32', srv:'bu', site:'burum.kr/nureum.html', pkg:'com.weaveapp.alias', g:'live', a:'live', same:'부름 앱 안',
-      pages:[ { n:'회원 · 운영', u: BU + 'alias_admin.html' }, { n:'일일 통계', u: BU + 'burum_admin_stats.html' } ] },
+      pages:[ { n:'일일 통계', u: BU + 'burum_admin_stats.html' }, { n:'가입자 · 결제', u: BU + 'burum_admin_members.html' }, { n:'이용권 주기', u: BU + 'alias_admin.html' } ] },
     { id:'burum', name:'부름', em:'🟢', c:'#11805a', srv:'bu', site:'burum.kr', pkg:'com.weaveapp.alias', g:'live', a:'live',
-      pages:[ { n:'회원 · 운영', u: BU + 'alias_admin.html' }, { n:'일일 통계', u: BU + 'burum_admin_stats.html' }, { n:'번호 · 선물', u: BU + 'burum_admin_numbers.html' },
+      pages:[ { n:'일일 통계', u: BU + 'burum_admin_stats.html' }, { n:'가입자 · 결제', u: BU + 'burum_admin_members.html' }, { n:'이용권 주기', u: BU + 'alias_admin.html' }, { n:'번호 · 선물', u: BU + 'burum_admin_numbers.html' },
               { n:'추천 영상', u: BU + 'burum_admin_videos.html' }, { n:'배경음', u: BU + 'burum_admin_music.html' } ] },
     { id:'baroka', name:'바로카', em:'🚗', c:'#1b2d6b', srv:'ac', site:'baroka.kr', pkg:'com.weaveapp.baroka', g:'live', a:'live',
       pages:[ { n:'갤러리 신고 · 등록권 · 타일 광고', u: BK + 'admin.html' } ] },
@@ -199,7 +199,7 @@ td a:hover{text-decoration:underline}
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
   var ls = { get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
              set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  var KEY = 'weave_admin_tab_v2';
+  var KEY = 'weave_admin_tab_v3';
   var frames = {};          // 한 번 연 화면은 그대로 둡니다(다시 로그인하지 않게)
   var cur = { main:'home', sub:null, subOf:{}, app:'ppo', pageOf:{} };
   function tab(id){ for (var i = 0; i < TABS.length; i++) if (TABS[i].id === id) return TABS[i]; return TABS[0]; }
