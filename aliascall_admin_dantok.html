@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>단톡방 관리</title>
-<!-- 💬 2026-11-22 종합관리자 · 단톡방 관리 — 방 목록 · 신고 · 멈춤/재개 · 기간 늘리기 (baroka/sql/24_dantok_admin.sql) -->
+<title>단톡방 · 야자 · BOSS 관리</title>
+<!-- 🗣👑 2026-12-06 야자타임공화국 · BOSS공화국 방도 함께 — 종류별 고르기 · 종류 표시 (baroka/sql/35_admin_yaja_boss.sql)
+     💬 2026-11-22 종합관리자 · 단톡방 관리 — 방 목록 · 신고 · 멈춤/재개 · 기간 늘리기 (baroka/sql/24_dantok_admin.sql) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 :root{ --bg:#F4F6F8; --card:#fff; --ink:#16212E; --soft:#5A6878; --line:#DDE3EA; --acc:#5B4BD6; --bad:#B4412F; --ok:#1F8A4C; }
@@ -30,23 +31,25 @@ td button{ border:1px solid var(--line); background:#fff; border-radius:8px; pad
 #login .box{ background:#fff; border-radius:16px; padding:22px; width:min(360px,92vw); display:flex; flex-direction:column; gap:10px; }
 #login input{ border:1px solid var(--line); border-radius:8px; padding:10px; font:inherit; } #login button{ background:var(--acc); color:#fff; border:none; border-radius:8px; padding:11px; font-weight:800; cursor:pointer; }
 :root{ --teal-tint:#EFEDFC; }
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.card .k{font-size:12px;color:var(--soft)}.card .v{font-size:20px;font-weight:800}.t-blocked{background:#FBEAE6;color:var(--bad)}</style></head>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.card .k{font-size:12px;color:var(--soft)}.card .v{font-size:20px;font-weight:800}.t-blocked{background:#FBEAE6;color:var(--bad)}.k-dantok{background:#EFEDFC;color:#5B4BD6}.k-yaja{background:#E6F4FF;color:#1565C0}.k-boss{background:#FFF1D6;color:#8A5A00}</style></head>
 <body>
 <div id="login"><div class="box"><b style="font-size:17px">단톡방 관리</b><div style="font-size:13px;color:var(--soft)">가림 관리자 계정으로 로그인해 주세요(관리자 화면과 같은 계정).</div>
   <input id="lEmail" type="email" placeholder="관리자 이메일" autocomplete="username">
   <input id="lPw" type="password" placeholder="비밀번호" autocomplete="current-password">
   <button type="button" id="lGo">로그인</button><div class="err" id="loginErr"></div></div></div>
-<header><h1>💬 단톡방 관리</h1><span class="who" id="who"></span><button type="button" id="reload">새로 고침</button><button type="button" id="logout">로그아웃</button></header>
+<header><h1>💬 단톡방 · 🗣 야자타임 · 👑 BOSS 관리</h1><span class="who" id="who"></span><button type="button" id="reload">새로 고침</button><button type="button" id="logout">로그아웃</button></header>
 <main>
 <div class="err" id="err"></div>
 <div class="cards" id="cards"></div>
+<div class="bar" id="kbar"><button type="button" class="on" data-k="">모든 앱</button><button type="button" data-k="dantok">💬 단톡방</button><button type="button" data-k="yaja">🗣 야자타임공화국</button><button type="button" data-k="boss">👑 BOSS공화국</button><span class="small" id="knote"></span></div>
 <div class="bar"><button type="button" class="on" data-f="rep">🚩 신고 들어온 방</button><button type="button" data-f="active">운영 중</button><button type="button" data-f="blocked">멈춤</button><button type="button" data-f="">전체</button>
 <input id="q" placeholder="방 이름 · 코드 · 방장 찾기"><span class="small" id="cnt"></span></div>
 <div class="tbl"><table><thead><tr><th>방</th><th>상태</th><th>이용 기간</th><th>방장</th><th>인원 · 글</th><th>저장 공간</th><th>신고</th><th>할 일</th></tr></thead><tbody id="tb"><tr><td colspan="8">불러오는 중…</td></tr></tbody></table></div>
 <p class="small">· 신고가 들어오면 신고된 글과 사유를 보고 [⛔ 멈춤]을 누르세요. 멈춘 방은 「운영 규칙 때문에 멈췄어요」로 나오고 글을 쓸 수 없습니다.<br>· 확인을 마친 신고는 [신고 처리함]을 누르면 목록에서 빠집니다. 방 내용은 개인정보라 이 화면에 보이지 않고, 신고된 글 한 줄만 보입니다.</p>
 </main>
 <script>
-let SB = null, ME = null, D = null, F = 'rep';
+let SB = null, ME = null, D = null, F = 'rep', K = '';
+const KN = { dantok: '💬 단톡방', yaja: '🗣 야자', boss: '👑 BOSS' };
 const el = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const kst = (t) => t ? new Date(new Date(t).getTime() + 9 * 3600e3).toISOString().slice(0, 10) : '';
@@ -59,17 +62,19 @@ async function load(){
   if (r.error) { alertBox(/not_admin/.test(r.error.message) ? '관리자 권한이 없는 계정입니다.' : /admin_dt|function/.test(r.error.message) ? '서버에 단톡방 관리 함수가 아직 없습니다. 24_dantok_admin.sql 을 가림 서버에서 Run 해 주세요.' : r.error.message); return; }
   D = r.data; const t = D.totals;
   el('cards').innerHTML = [['전체 방', t.rooms + '개'], ['운영 중', t.active + '개'], ['7일 새 방', t.new7 + '개'], ['참여한 사람', t.people + '명'], ['7일 글', t.msgs7 + '개'], ['열린 신고', t.reports + '건'], ['결제', t.paid + '건']]
+    .concat(['dantok', 'yaja', 'boss'].map((k) => { const b = (t.by_kind || {})[k]; return [KN[k] + ' 방', b ? b.rooms + '개 · 운영 ' + b.active : (t.by_kind ? '0개' : '—')]; }))
     .map((c) => '<div class="card"><div class="k">' + c[0] + '</div><div class="v">' + c[1] + '</div></div>').join('');
+  el('knote').textContent = t.by_kind ? '' : '※ 가림 서버에서 35_admin_yaja_boss.sql 을 Run 하면 방 종류로 나눠 볼 수 있습니다.';
   paint();
   try { if (parent !== window) parent.postMessage({ type: 'weave_dt', reports: t.reports }, 'https://aliascall.com'); } catch (x) {}
 }
 function paint(){
   const q = el('q').value.trim().toLowerCase();
-  const rows = (D.rooms || []).filter((d) => (F === 'rep' ? d.reports > 0 : !F || d.status === F) && (!q || (d.name + ' ' + d.code + ' ' + loginId(d.owner_login) + ' ' + (d.owner_nick || '')).toLowerCase().includes(q)));
+  const rows = (D.rooms || []).filter((d) => (F === 'rep' ? d.reports > 0 : !F || d.status === F) && (!K || (d.kind || 'dantok') === K) && (!q || (d.name + ' ' + d.code + ' ' + loginId(d.owner_login) + ' ' + (d.owner_nick || '')).toLowerCase().includes(q)));
   el('cnt').textContent = rows.length + '개';
   el('tb').innerHTML = rows.length ? rows.map((d) => {
     const off = d.status === 'active' && new Date(d.until) < new Date();
-    return '<tr><td><b>' + esc(d.name) + '</b><br><span class="small">코드 ' + esc(d.code) + ' · ' + kst(d.created_at) + ' 개설' + (d.ends_on ? ' · ' + esc(d.ends_on) + ' 닫힘 예정' : '') + '</span></td>' +
+    return '<tr><td><span class="tag k-' + (d.kind || 'dantok') + '">' + (KN[d.kind || 'dantok'] || d.kind) + '</span> <b>' + esc(d.name) + '</b><br><span class="small">코드 ' + esc(d.code) + ' · ' + kst(d.created_at) + ' 개설' + (d.ends_on ? ' · ' + esc(d.ends_on) + ' 닫힘 예정' : '') + '</span></td>' +
       '<td><span class="tag t-' + (off ? 'off' : d.status) + '">' + (off ? '기간 끝' : { active: '운영', blocked: '멈춤', closed: '닫음' }[d.status] || d.status) + '</span></td>' +
       '<td>' + kst(d.until) + '</td><td>' + esc(d.owner_nick || '') + '<br><span class="small">' + esc(loginId(d.owner_login)) + '</span></td>' +
       '<td>' + d.people + '명 · ' + d.msgs + '개<br><span class="small">마지막 ' + kst(d.last_msg_at) + '</span></td><td>' + gb(d.used_bytes) + ' / ' + gb(d.quota_bytes) + '</td>' +
@@ -82,6 +87,8 @@ el('tb').addEventListener('click', async (e) => { const b = e.target.closest('bu
   if (b.dataset.d) r = await SB().rpc('admin_dt_done', { p_room: id });
   else r = await SB().rpc('admin_dt_set', { p_room: id, p_status: b.dataset.a || null, p_months: b.dataset.m ? 12 : null });
   if (r.error) return alertBox(r.error.message); load(); });
+(function(){ const k = new URLSearchParams(location.search).get('k'); if (k && KN[k]) { K = k; document.querySelectorAll('#kbar [data-k]').forEach((x) => x.classList.toggle('on', x.dataset.k === k)); } })();
+document.querySelectorAll('#kbar [data-k]').forEach((b) => b.onclick = () => { document.querySelectorAll('#kbar [data-k]').forEach((x) => x.classList.toggle('on', x === b)); K = b.dataset.k; paint(); });
 document.querySelectorAll('.bar [data-f]').forEach((b) => b.onclick = () => { document.querySelectorAll('.bar [data-f]').forEach((x) => x.classList.toggle('on', x === b)); F = b.dataset.f; paint(); });
 el('q').oninput = paint; el('reload').onclick = load;
 

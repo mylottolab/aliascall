@@ -7,16 +7,18 @@
 <title>위브앱 통합 관리</title>
 <!--
  🔴 2026-11-09 신설 — 위브앱솔루션 앱 통합 관리 화면
-   한 화면에서 탭만 바꿔 부름 · 누름 · 바로너(부름 서버) / 가림 · 바로카(에일리어스콜 서버) / 유치대리점을 봅니다.
-   각 탭은 이미 있는 관리자 화면을 그대로 안에 띄웁니다(새 서버 기능 · 새 권한 없음).
+ 🧭 2026-12-06 새로 정리 — 14개 앱을 한 화면에서
+   · 위 줄 = 「하는 일」(한눈에 · 매출 · 통계 · 가입자 · 문의 · 신고 · 대리점)  +  「📱 앱별 관리」
+   · 앱별 관리 = 서버별로 묶은 14개 앱 → 앱을 고르면 그 앱의 관리 화면들
+   · 「한눈에」 = 14개 앱 표(서버 · 사이트 · 패키지 · 스토어 상태 · 관리 화면 바로가기) + 알림 숫자 + 매일 볼 곳
+   각 탭은 이미 있는 관리자 화면을 그대로 안에 띄웁니다(새 서버 권한 없음).
    ⚠ 로그인 · 관리자 확인은 각 관리자 화면이 스스로 합니다. 이 화면에는 비밀번호 · 키가 없습니다.
-   ⚠ 부름(burum.kr) · 바로카(baroka.kr) 탭은 처음 한 번 그 탭 안에서 로그인해야 합니다(브라우저가 사이트마다 로그인을 따로 기억).
+   ⚠ 스토어 상태 표시는 이 브라우저에만 저장됩니다(눌러서 바꿈).
 -->
 <style>
-:root{--bg:#f3f4f7;--card:#fff;--ink:#1b1f2a;--sub:#5d6475;--line:#dfe3ea;--acc:#1f4fd1;--acc-soft:#e7eefc;
-  --bu:#11805a;--ac:#0d7466;--bk:#1b2d6b;--pt:#c0532e}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11141b;--card:#1a1f29;--ink:#e8ebf2;--sub:#9aa3b5;--line:#2c3342;--acc:#7c9cff;--acc-soft:#1e2a48;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#11141b;--card:#1a1f29;--ink:#e8ebf2;--sub:#9aa3b5;--line:#2c3342;--acc:#7c9cff;--acc-soft:#1e2a48;color-scheme:dark}
+:root{--bg:#f3f4f7;--card:#fff;--ink:#1b1f2a;--sub:#5d6475;--line:#dfe3ea;--acc:#1f4fd1;--acc-soft:#e7eefc;--warn:#9a6400;--warn-soft:#fff3d6;--ok:#1f8a4c;--ok-soft:#e3f4ea;--bad:#b4412f;--bad-soft:#fbeae6;--mute-soft:#eef1f4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11141b;--card:#1a1f29;--ink:#e8ebf2;--sub:#9aa3b5;--line:#2c3342;--acc:#7c9cff;--acc-soft:#1e2a48;--warn:#f0c060;--warn-soft:#3a2f14;--ok:#5fd08a;--ok-soft:#163324;--bad:#ff8f7a;--bad-soft:#3d1d18;--mute-soft:#252b37;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11141b;--card:#1a1f29;--ink:#e8ebf2;--sub:#9aa3b5;--line:#2c3342;--acc:#7c9cff;--acc-soft:#1e2a48;--warn:#f0c060;--warn-soft:#3a2f14;--ok:#5fd08a;--ok-soft:#163324;--bad:#ff8f7a;--bad-soft:#3d1d18;--mute-soft:#252b37;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;display:flex;flex-direction:column;word-break:keep-all}
@@ -27,15 +29,22 @@ h1{font-size:17px;margin:0;flex:1;min-width:0}
 h1 small{font-size:12px;color:var(--sub);font-weight:600;margin-left:6px}
 .tbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
 .tbtn:hover{border-color:var(--acc)}
-nav.main{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+nav.main{display:flex;gap:2px;overflow-x:auto;margin-top:10px;scrollbar-width:none;align-items:flex-end}
 nav.main::-webkit-scrollbar{display:none}
-nav.main button{border:none;background:none;color:var(--sub);font:inherit;font-size:14.5px;font-weight:800;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav.main button{border:none;background:none;color:var(--sub);font:inherit;font-size:14.5px;font-weight:800;padding:10px 13px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 nav.main button.on{color:var(--ink);border-bottom-color:var(--c,var(--acc))}
-nav.sub{display:flex;gap:6px;flex-wrap:wrap;padding:10px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line)}
+nav.main button.apps{margin-left:auto;color:var(--acc)}
+nav.main .sep{width:1px;height:20px;background:var(--line);margin:0 6px 12px;flex:0 0 auto}
+nav.sub{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line)}
 nav.sub:empty{display:none}
-nav.sub button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+nav.sub button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 nav.sub button.on{background:var(--c,var(--acc));border-color:var(--c,var(--acc));color:#fff}
+nav.sub .grp{font-size:11.5px;font-weight:800;color:var(--sub);margin:0 2px 0 8px;white-space:nowrap}
+nav.sub .grp:first-child{margin-left:0}
 nav.sub .open{margin-left:auto;font-size:12.5px;color:var(--sub);background:none;border:none;text-decoration:underline;cursor:pointer;padding:6px 4px}
+nav.sub.pages{padding-top:0;border-top:0}
+@media (max-width:700px){nav.sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav.sub::-webkit-scrollbar{display:none}}
+nav.sub.pages button{font-size:12.5px;padding:5px 11px}
 main{flex:1;min-height:0;position:relative}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 iframe[hidden]{display:none}
@@ -57,215 +66,284 @@ iframe.withsum{top:118px;height:calc(100% - 118px)}
 iframe.withmb{top:52px;height:calc(100% - 52px)}
 .panel{position:absolute;inset:0;overflow:auto;padding:18px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 .panel[hidden]{display:none}
-.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
-.card h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
-.card p{margin:0;font-size:13px;color:var(--sub);line-height:1.6}
-.card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 auto}
-h2{font-size:15px;margin:6px 0 0;color:var(--sub)}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h2{font-size:15px;margin:8px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h2 small{font-size:12px;color:var(--sub);font-weight:600}
+.alerts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.al{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.al .k{font-size:12px;color:var(--sub);font-weight:700}
+.al .v{font-size:22px;font-weight:900;margin-top:2px}
+.al.hot{background:var(--bad-soft);border-color:transparent}
+.al.hot .v{color:var(--bad)}
+.srv{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.srv .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--mute-soft)}
+.srv .hd b{font-size:14px}
+.srv .hd span{font-size:12px;color:var(--sub)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:900px;table-layout:fixed}
+th:nth-child(1){width:180px}th:nth-child(2){width:190px}th:nth-child(3){width:230px}th:nth-child(4),th:nth-child(5){width:78px}
+td{overflow-wrap:anywhere}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:13px}
+tr:last-child td{border-bottom:0}
+th{font-size:11.5px;color:var(--sub);font-weight:800;background:var(--card)}
+td.nm{white-space:nowrap}
+td.nm b{font-size:14px}
+td.nm .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+td .pk{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--sub)}
+td a{color:var(--acc);text-decoration:none}
+td a:hover{text-decoration:underline}
+.st{border:0;border-radius:999px;padding:3px 9px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.st[data-v="live"]{background:var(--ok-soft);color:var(--ok)}
+.st[data-v="review"]{background:var(--warn-soft);color:var(--warn)}
+.st[data-v="prep"]{background:var(--mute-soft);color:var(--sub)}
+.st[data-v="reject"]{background:var(--bad-soft);color:var(--bad)}
+.st[data-v="none"]{background:transparent;color:var(--sub);border:1px dashed var(--line)}
+.pg{display:flex;gap:5px;flex-wrap:wrap}
+.pg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.pg button:hover{border-color:var(--c,var(--acc))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{margin:0;font-size:14.5px}
 .note{background:var(--acc-soft);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7}
-.links a{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13.5px}
+.links a{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13.5px}
 .links a:first-of-type{border-top:none}
 .links a span{color:var(--sub);font-size:12px}
+.legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--sub)}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
     <div class="logo">W</div>
-    <h1>위브앱 통합 관리<small>부름 · 누름 · 가림 · 바로너 · 바로카 · 와파 · 단톡방 · 단골창구 · 알림로또 · PaperLotto</small></h1>
-    <button class="tbtn" id="reload" type="button" title="지금 탭 새로고침">↻ 새로고침</button>
+    <h1>위브앱 통합 관리<small id="cnt14"></small></h1>
+    <button class="tbtn" id="reload" type="button" title="지금 화면 새로고침">↻ 새로고침</button>
     <button class="tbtn" id="theme" type="button">🌙</button>
   </div>
   <nav class="main" id="main"></nav>
 </header>
 <nav class="sub" id="sub"></nav>
+<nav class="sub pages" id="pages"></nav>
 <main id="stage"></main>
 
 <script>
 (function(){
   'use strict';
-  var AC = 'https://aliascall.com/', BU = 'https://burum.kr/', BK = 'https://baroka.kr/';
-  /* 탭: 큰 탭 → 작은 탭(관리자 화면 주소) */
+  var AC = 'https://aliascall.com/', BU = 'https://burum.kr/', BK = 'https://baroka.kr/', AL = 'https://my-lotto-lab-api.onrender.com/pay/', PL = 'https://paperlotto.com/';
+
+  /* ── 서버 4곳 ── */
+  var SERVERS = [
+    { id:'bu', name:'부름 서버', note:'로그인 한 번: 부름 관리자 계정' },
+    { id:'ac', name:'가림 서버', note:'로그인 한 번: 가림 관리자 계정 (바로카는 baroka.kr 에서 한 번 더)' },
+    { id:'al', name:'알림로또 서버', note:'관리자 키' },
+    { id:'pl', name:'PaperLotto 서버', note:'PaperLotto 관리자 계정' } ];
+
+  /* ── 14개 앱 ──  g / a = 구글 · 애플 기본 상태(2026-12-06 기준, 눌러서 바꾸면 이 브라우저에 저장)
+        상태: live 출시 · review 심사 중 · prep 준비 · reject 반려 · none 없음 */
+  var APPS = [
+    { id:'ppo', name:'폰플러스원', em:'📱', c:'#2B4FD8', srv:'bu', site:'phoneplusone.com', pkg:'com.weaveapp.phoneplusone', g:'review', a:'review',
+      pages:[ { n:'요금제 · 결제 · 선물', u: BU + 'ppo_admin.html' } ] },
+    { id:'wafa', name:'와파', em:'📶', c:'#1E8C7C', srv:'bu', site:'wafa.kr', pkg:'com.weaveapp.wafa', g:'live', a:'live',
+      pages:[ { n:'가입 · 구독 · 번호 · 결제', u: BU + 'wafa_admin.html' } ] },
+    { id:'baronu', name:'바로너', em:'🙋', c:'#0E7C86', srv:'bu', site:'baronu.kr', pkg:'com.weaveapp.baronu', g:'live', a:'live',
+      pages:[ { n:'회원 · 운영', u: BU + 'alias_admin.html' }, { n:'일일 통계', u: BU + 'burum_admin_stats.html' } ] },
+    { id:'nureum', name:'누름', em:'🔔', c:'#2E7D32', srv:'bu', site:'burum.kr/nureum.html', pkg:'com.weaveapp.alias', g:'live', a:'live', same:'부름 앱 안',
+      pages:[ { n:'회원 · 운영', u: BU + 'alias_admin.html' }, { n:'일일 통계', u: BU + 'burum_admin_stats.html' } ] },
+    { id:'burum', name:'부름', em:'🟢', c:'#11805a', srv:'bu', site:'burum.kr', pkg:'com.weaveapp.alias', g:'live', a:'live',
+      pages:[ { n:'회원 · 운영', u: BU + 'alias_admin.html' }, { n:'일일 통계', u: BU + 'burum_admin_stats.html' }, { n:'번호 · 선물', u: BU + 'burum_admin_numbers.html' },
+              { n:'추천 영상', u: BU + 'burum_admin_videos.html' }, { n:'배경음', u: BU + 'burum_admin_music.html' } ] },
+    { id:'baroka', name:'바로카', em:'🚗', c:'#1b2d6b', srv:'ac', site:'baroka.kr', pkg:'com.weaveapp.baroka', g:'live', a:'live',
+      pages:[ { n:'갤러리 신고 · 등록권 · 타일 광고', u: BK + 'admin.html' } ] },
+    { id:'garim', name:'가림콜', em:'🟩', c:'#0d7466', srv:'ac', site:'aliascall.com', pkg:'com.weaveapp.aliascall', g:'live', a:'live',
+      pages:[ { n:'통합 관리(회원 · 결제 · 신고)', u: AC + 'aliascall_admin_dashboard.html' }, { n:'일일 통계', u: AC + 'aliascall_admin_stats.html' },
+              { n:'업체 심사', u: AC + 'aliascall_admin_verify.html' }, { n:'무통장입금', u: AC + 'aliascall_admin_bank_transfers.html' }, { n:'회선번호', u: AC + 'aliascall_admin_numbers.html' } ] },
+    { id:'dantok', name:'단톡방', em:'💬', c:'#5B4BD6', srv:'ac', site:'dantok.kr', pkg:'com.weaveapp.dantok', g:'live', a:'live',
+      pages:[ { n:'방 · 신고 · 멈춤', u: AC + 'aliascall_admin_dantok.html?k=dantok' } ] },
+    { id:'yaja', name:'야자타임공화국', em:'🗣', c:'#1565C0', srv:'ac', site:'dantok.kr/yaja/', pkg:'com.weaveapp.yajatime', g:'review', a:'review',
+      pages:[ { n:'방 · 신고 · 멈춤', u: AC + 'aliascall_admin_dantok.html?k=yaja' } ] },
+    { id:'boss', name:'BOSS공화국', em:'👑', c:'#8A5A00', srv:'ac', site:'dantok.kr/boss/', pkg:'com.weaveapp.bossrepublic', g:'review', a:'review',
+      pages:[ { n:'나라(방) · 신고 · 멈춤', u: AC + 'aliascall_admin_dantok.html?k=boss' } ] },
+    { id:'dangol', name:'단골창구', em:'🏪', c:'#C2410C', srv:'ac', site:'dangol.org', pkg:'com.weaveapp.dangol', g:'live', a:'live',
+      pages:[ { n:'가게 · 신고 · 멈춤 · 확인됨', u: AC + 'aliascall_admin_dangol.html' } ] },
+    { id:'kfortune', name:'한국전통운세', em:'🔮', c:'#A9322A', srv:'al', site:'koreanfortune.kr', pkg:'com.weaveapp.kfortune', g:'none', a:'review',
+      pages:[ { n:'주문 · 매출 · 이용권', u: AL + 'fortune_admin.html' }, { n:'사이트 보기', u:'https://koreanfortune.kr/' }, { n:'소개 페이지 · 영상', u:'https://koreanfortune.kr/intro/' } ] },
+    { id:'allim', name:'알림로또', em:'🎱', c:'#d9480f', srv:'al', site:'mylottolab.github.io/my-lotto-lab', pkg:'com.weaveapp.mylottolab', g:'live', a:'live', lotto:true,
+      pages:[ { n:'매출 · 입금 · 가입 · 접속', u: AL + 'admin_points.html' }, { n:'통계 · 당첨결과 관리', u:'https://mylottolab.github.io/my-lotto-lab/admin.html' } ] },
+    { id:'paper', name:'PaperLotto', em:'📄', c:'#b08900', srv:'pl', site:'paperlotto.com', pkg:'com.weaveapp.paperlotto', g:'live', a:'live', lotto:true,
+      pages:[ { n:'매출 · 회원 리포트', u: PL + 'paperlotto_admin_reports.html' }, { n:'카드결제', u: PL + 'paperlotto_admin_card_payments.html' },
+              { n:'무통장입금', u: PL + 'paperlotto_admin_bank_transfers.html' }, { n:'방문 통계', u: PL + 'paperlotto_admin_visits.html' }, { n:'관리자 로그인', u: PL + 'paperlotto_admin_login.html' } ] }
+  ];
+  var APP = {}; APPS.forEach(function(a){ APP[a.id] = a; });
+
+  /* ── 「하는 일」 탭 ── */
   var TABS = [
-    { id:'home', name:'🏠 처음', c:'var(--acc)', panel:true },
-    /* 💰 2026-11-22 매출 센터 — 11개 앱 기간별(오늘 · 주 · 달 · 연 · 최근) 총매출 · 수수료 · 환불 · 순매출 */
-    { id:'sales', name:'💰 매출 센터', c:'#0f766e', subs:[
-      { id:'sc_all', name:'11개 앱 매출', url: AC + 'weave_sales.html' } ]},
-    { id:'stats', name:'📊 매출 · 통계', c:'#7c5cf0', subs:[
-      { id:'st_ac', name:'가림 · 바로카 통계', url: AC + 'aliascall_admin_stats.html' },
-      { id:'st_bu', name:'부름 · 누름 · 바로너 통계', url: BU + 'burum_admin_stats.html' } ]},
-    /* 🔴 2026-11-13 가입자 · 이용권 현황 — 두 서버 화면을 열면 다섯 앱을 한 엑셀로 받을 수 있습니다 */
-    { id:'members', name:'👥 가입자 · 이용권', c:'#1D6F42', subs:[
-      { id:'mb_ac', name:'가림 · 바로카', url: AC + 'aliascall_admin_members.html' },
-      { id:'mb_bu', name:'부름 · 누름 · 바로너', url: BU + 'burum_admin_members.html' } ]},
-    /* 🔴 2026-11-15 고객문의 — 카카오 채널 대신 앱 안 고객센터(support.html)로 받은 문의. 두 서버 화면이 대기 건수를 보내옵니다 */
+    { id:'home', name:'🏠 한눈에', c:'var(--acc)', panel:true },
+    { id:'sales', name:'💰 매출', c:'#0f766e', subs:[ { id:'sc_all', name:'14개 앱 매출 센터', url: AC + 'weave_sales.html' } ]},
+    { id:'stats', name:'📊 통계', c:'#7c5cf0', subs:[
+      { id:'st_ac', name:'가림 서버 (가림콜 · 바로카)', url: AC + 'aliascall_admin_stats.html' },
+      { id:'st_bu', name:'부름 서버 (부름 · 누름 · 바로너)', url: BU + 'burum_admin_stats.html' } ]},
+    { id:'members', name:'👥 가입자', c:'#1D6F42', subs:[
+      { id:'mb_ac', name:'가림 서버 (가림콜 · 바로카)', url: AC + 'aliascall_admin_members.html' },
+      { id:'mb_bu', name:'부름 서버 (부름 · 누름 · 바로너)', url: BU + 'burum_admin_members.html' } ]},
     { id:'support', name:'💬 고객문의', c:'#C2410C', subs:[
-      { id:'sp_ac', name:'가림 · 바로카', url: AC + 'aliascall_admin_support.html' },
-      { id:'sp_bu', name:'부름 · 누름 · 바로너', url: BU + 'burum_admin_support.html' },
-      { id:'sp_dg', name:'🏪 단골창구', url: AC + 'aliascall_admin_dangol.html' } ]},
-    /* 🛡 2026-11-27 신고 · 이용 정지 · 접속 기록 — 두 서버 각각 (weave_safety.sql) */
+      { id:'sp_ac', name:'가림 서버 앱', url: AC + 'aliascall_admin_support.html' },
+      { id:'sp_bu', name:'부름 서버 앱', url: BU + 'burum_admin_support.html' } ]},
     { id:'safety', name:'🛡 신고 · 정지', c:'#8A2E2E', subs:[
-      { id:'sf_bu', name:'와파 · 부름 · 누름 · 바로너', url: BU + 'burum_admin_safety.html' },
-      { id:'sf_ac', name:'가림 · 바로카 · 단톡방 · 단골창구', url: AC + 'aliascall_admin_safety.html' } ]},
-    { id:'burum', name:'🟢 부름 · 누름 · 바로너', c:'var(--bu)', subs:[
-      { id:'bu_admin', name:'회원 · 운영', url: BU + 'alias_admin.html' },
-      { id:'bu_stats', name:'일일 통계', url: BU + 'burum_admin_stats.html' },
-      { id:'bu_num', name:'번호 · 선물', url: BU + 'burum_admin_numbers.html' },
-      { id:'bu_vid', name:'추천 영상', url: BU + 'burum_admin_videos.html' },
-      { id:'bu_music', name:'배경음', url: BU + 'burum_admin_music.html' } ]},
-    { id:'garim', name:'🟩 가림', c:'var(--ac)', subs:[
-      { id:'ac_dash', name:'통합 관리(회원 · 결제 · 신고)', url: AC + 'aliascall_admin_dashboard.html' },
-      { id:'ac_stats', name:'일일 통계', url: AC + 'aliascall_admin_stats.html' },
-      { id:'ac_verify', name:'업체 심사', url: AC + 'aliascall_admin_verify.html' },
-      { id:'ac_bank', name:'무통장입금', url: AC + 'aliascall_admin_bank_transfers.html' },
-      { id:'ac_num', name:'회선번호', url: AC + 'aliascall_admin_numbers.html' } ]},
-    { id:'baroka', name:'🚗 바로카', c:'var(--bk)', subs:[
-      { id:'bk_admin', name:'바로카 관리(갤러리 신고 · 등록권 · 타일 광고)', url: BK + 'admin.html' } ]},
-    /* 🔴 2026-11-22 새 앱 — 와파(부름 서버) · 단톡방 · 단골창구(에일리어스콜 서버) */
-    { id:'wafa', name:'📶 와파', c:'#1E8C7C', subs:[
-      { id:'wf_admin', name:'가입 · 구독 · 번호 · 결제', url: BU + 'wafa_admin.html' } ]},
-    { id:'dantok', name:'🗨 단톡방', c:'#5B4BD6', subs:[
-      { id:'dt_admin', name:'방 · 신고 · 멈춤', url: AC + 'aliascall_admin_dantok.html' } ]},
-    { id:'dangol', name:'🏪 단골창구', c:'#C2410C', subs:[
-      { id:'dg_admin', name:'가게 · 신고 · 멈춤 · 확인됨', url: AC + 'aliascall_admin_dangol.html' } ]},
-    { id:'partner', name:'💼 유치대리점', c:'var(--pt)', subs:[
-      { id:'pt_admin', name:'대리점 심사 · 정산', url: AC + 'aliascall_admin_partners.html' } ]},
-    /* 🔮 2026-11-25 한국전통운세 — 알림로또 서버(my-lotto-lab) · 같은 관리자 키. 매출은 매출 센터 「9개 앱」에 합산 */
-    { id:'kfortune', name:'🔮 한국전통운세', c:'#A9322A', subs:[
-      { id:'kf_orders', name:'주문 · 매출 · 이용권', url: 'https://my-lotto-lab-api.onrender.com/pay/fortune_admin.html' },
-      { id:'kf_site', name:'사이트 보기', url: 'https://koreanfortune.kr/' },
-      { id:'kf_intro', name:'소개 페이지 · 영상', url: 'https://koreanfortune.kr/intro/' } ]},
-    /* 🔴 2026-11-09 로또 두 앱 — 따로 봅니다(합산 없음). 각 화면이 스스로 관리자 로그인을 합니다 */
-    { id:'allim', name:'🎱 알림로또', c:'#d9480f', subs:[
-      { id:'al_sales', name:'매출 · 입금 · 가입 · 접속', url: 'https://my-lotto-lab-api.onrender.com/pay/admin_points.html' },
-      { id:'al_admin', name:'통계 · 당첨결과 관리', url: 'https://mylottolab.github.io/my-lotto-lab/admin.html' } ]},
-    { id:'paper', name:'📄 PaperLotto', c:'#b08900', subs:[
-      { id:'pl_reports', name:'매출 · 회원 리포트', url: 'https://paperlotto.com/paperlotto_admin_reports.html' },
-      { id:'pl_card', name:'카드결제', url: 'https://paperlotto.com/paperlotto_admin_card_payments.html' },
-      { id:'pl_bank', name:'무통장입금', url: 'https://paperlotto.com/paperlotto_admin_bank_transfers.html' },
-      { id:'pl_visits', name:'방문 통계', url: 'https://paperlotto.com/paperlotto_admin_visits.html' },
-      { id:'pl_login', name:'관리자 로그인', url: 'https://paperlotto.com/paperlotto_admin_login.html' } ]}
+      { id:'sf_ac', name:'가림 서버 (가림콜 · 바로카 · 단톡 · 야자 · BOSS · 단골)', url: AC + 'aliascall_admin_safety.html' },
+      { id:'sf_bu', name:'부름 서버 (폰플러스원 · 와파 · 부름 · 누름 · 바로너)', url: BU + 'burum_admin_safety.html' },
+      { id:'sf_dt', name:'단톡 · 야자 · BOSS 방 신고', url: AC + 'aliascall_admin_dantok.html?k=' },
+      { id:'sf_dg', name:'단골창구 가게 신고', url: AC + 'aliascall_admin_dangol.html' } ]},
+    { id:'partner', name:'💼 대리점', c:'#c0532e', subs:[ { id:'pt_admin', name:'대리점 심사 · 정산', url: AC + 'aliascall_admin_partners.html' } ]},
+    { id:'apps', name:'📱 앱별 관리', c:'var(--acc)', apps:true }
   ];
   var $ = function(id){ return document.getElementById(id); };
-  var KEY = 'weave_admin_tab_v1';
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
+  var ls = { get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+             set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  var KEY = 'weave_admin_tab_v2';
   var frames = {};          // 한 번 연 화면은 그대로 둡니다(다시 로그인하지 않게)
-  var cur = { main:'home', sub:null };
-  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} }
+  var cur = { main:'home', sub:null, subOf:{}, app:'ppo', pageOf:{} };
   function tab(id){ for (var i = 0; i < TABS.length; i++) if (TABS[i].id === id) return TABS[i]; return TABS[0]; }
+  $('cnt14').textContent = APPS.length + '개 앱 · 서버 ' + SERVERS.length + '곳';
+
+  /* ── 스토어 상태 (이 브라우저에 저장) ── */
+  var STL = { live:'출시', review:'심사 중', prep:'준비', reject:'반려', none:'—' }, STO = ['live', 'review', 'prep', 'reject', 'none'];
+  var STK = 'weave_admin_store_v1', STV = ls.get(STK, {});
+  function stv(a, s){ return (STV[a.id] && STV[a.id][s]) || a[s]; }
+
+  /* ── 알림 숫자 (자식 화면이 보내옴) ── */
+  var N = { sup_ac: null, sup_bu: null, dt: null, dg: null };
+  function paintAlerts(){
+    var box = $('alerts'); if (!box) return;
+    var sup = (N.sup_ac == null && N.sup_bu == null) ? null : (N.sup_ac || 0) + (N.sup_bu || 0);
+    var cell = function(k, v, go, unit){ return '<button type="button" class="al' + (v ? ' hot' : '') + '" data-go="' + go + '"><div class="k">' + k + '</div><div class="v">' + (v == null ? '…' : v + unit) + '</div></button>'; };
+    box.innerHTML = cell('💬 기다리는 고객문의', sup, 'support', '건') + cell('🚩 단톡 · 야자 · BOSS 방 신고', N.dt, 'safety|sf_dt', '건') + cell('🏪 단골창구 신고', N.dg, 'safety|sf_dg', '건') +
+      '<button type="button" class="al" data-go="sales"><div class="k">💰 매출 센터</div><div class="v" style="font-size:15px;padding-top:5px">14개 앱 보기 ›</div></button>';
+    var b = $('main').querySelector('[data-id="support"]'); if (b) b.textContent = '💬 고객문의' + (sup ? ' (' + sup + ')' : '');
+    var s = $('main').querySelector('[data-id="safety"]'); var sn = (N.dt || 0) + (N.dg || 0); if (s) s.textContent = '🛡 신고 · 정지' + (sn ? ' (' + sn + ')' : '');
+  }
 
   function homePanel(){
     var p = document.createElement('div'); p.className = 'panel'; p.id = 'p_home';
-    var cards = TABS.filter(function(t){ return t.subs; }).map(function(t){
-      return '<div class="card" style="--c:' + t.c + '"><h3><span class="dot"></span>' + t.name + '</h3>' +
-        '<div class="row">' + t.subs.map(function(s){ return '<button class="tbtn" type="button" data-go="' + t.id + '|' + s.id + '">' + s.name + '</button>'; }).join('') + '</div></div>';
+    var groups = SERVERS.map(function(sv){
+      var list = APPS.filter(function(a){ return a.srv === sv.id; });
+      return '<div class="srv"><div class="hd"><b>' + sv.name + '</b><span>' + list.map(function(a){ return a.name; }).join(' · ') + '</span><span style="margin-left:auto">🔑 ' + sv.note + '</span></div><div class="tbl"><table><thead><tr>' +
+        '<th>앱</th><th>사이트</th><th>패키지 (구글 · 애플 같음)</th><th>구글</th><th>애플</th><th>관리 화면</th></tr></thead><tbody>' +
+        list.map(function(a){
+          return '<tr style="--c:' + a.c + '"><td class="nm"><span class="dot"></span>' + a.em + ' <b>' + esc(a.name) + '</b>' + (a.same ? '<br><span class="pk">' + esc(a.same) + '</span>' : '') + '</td>' +
+            '<td><a href="https://' + esc(a.site) + '" target="_blank" rel="noopener">' + esc(a.site) + ' ↗</a></td>' +
+            '<td><a class="pk" href="https://play.google.com/store/apps/details?id=' + esc(a.pkg) + '" target="_blank" rel="noopener" title="구글 Play 스토어 페이지">' + esc(a.pkg) + '</a></td>' +
+            '<td><button type="button" class="st" data-st="' + a.id + '|g" data-v="' + stv(a, 'g') + '">' + STL[stv(a, 'g')] + '</button></td>' +
+            '<td><button type="button" class="st" data-st="' + a.id + '|a" data-v="' + stv(a, 'a') + '">' + STL[stv(a, 'a')] + '</button></td>' +
+            '<td><div class="pg">' + a.pages.map(function(pg, i){ return '<button type="button" data-app="' + a.id + '|' + i + '">' + esc(pg.n) + '</button>'; }).join('') + '</div></td></tr>';
+        }).join('') + '</tbody></table></div></div>';
     }).join('');
     p.innerHTML = '<div class="wrap">' +
-      '<div class="note">탭을 누르면 각 앱의 관리자 화면이 이 안에 열립니다. <b>처음 한 번은 탭 안에서 관리자 로그인</b>을 해 주세요(가림 · 단톡방 · 단골창구 · 유치대리점 탭은 한 번, 부름 · 와파 탭 한 번, 바로카 탭 한 번). 한 번 연 탭은 다른 탭으로 옮겨도 그대로 남아 있습니다.<br>' +
-      '서버는 두 곳입니다 — <b>부름 서버</b>: 부름 · 누름 · 바로너 · 와파 / <b>에일리어스콜 서버</b>: 가림 · 바로카 · 단톡방 · 단골창구 · 유치대리점. 와파 매출은 와파 탭에서 따로 봅니다(위 합계에는 아직 안 들어감). 알림로또 · PaperLotto는 각자 따로 봅니다(합산하지 않음). 한국전통운세는 알림로또와 같은 관리자 키로 들어가고, 매출은 매출 센터 「9개 앱」 합계에 들어갑니다. 알림로또 매출 화면은 서버가 잠들어 있으면 처음 열 때 30초~1분 걸릴 수 있습니다.</div>' +
-      '<h2>바로 가기</h2><div class="grid">' + cards + '</div>' +
-      '<h2>매일 볼 곳 (밖의 사이트 — 새 창)</h2><div class="grid">' +
-        '<div class="card"><h3>📦 스토어</h3><div class="links">' +
+      '<h2>🔔 지금 볼 것 <small>관리자 로그인이 된 화면이 숫자를 보내옵니다</small></h2><div class="alerts" id="alerts"></div>' +
+      '<h2>📱 14개 앱 <small>스토어 상태는 눌러서 바꿀 수 있어요 (이 브라우저에 저장)</small></h2>' +
+      '<div class="legend">' + STO.map(function(k){ return '<span class="st" data-v="' + k + '" style="cursor:default">' + STL[k] + '</span>'; }).join('') + '</div>' +
+      groups +
+      '<div class="note">위 줄은 <b>하는 일</b>(매출 · 통계 · 가입자 · 고객문의 · 신고 · 대리점), 오른쪽 끝 <b>📱 앱별 관리</b>는 앱마다 관리 화면입니다. 한 번 연 화면은 다른 탭으로 옮겨도 그대로 남아 있습니다.<br>' +
+      '로그인은 <b>서버마다 한 번</b>이면 됩니다 — 부름 서버(폰플러스원 · 와파 · 부름 · 누름 · 바로너), 가림 서버(가림콜 · 단톡방 · 야자타임 · BOSS · 단골창구 · 대리점, 바로카는 baroka.kr 에서 한 번 더), 알림로또 서버(알림로또 · 한국전통운세 · 관리자 키), PaperLotto.<br>' +
+      '매출 센터는 로또를 뺀 12개 앱 합계와 로또 두 앱 합계를 따로 보여 줍니다. 알림로또 서버는 잠들어 있으면 처음 열 때 30초~1분 걸릴 수 있습니다.</div>' +
+      '<h2>🌐 매일 볼 곳 <small>밖의 사이트 · 새 창</small></h2><div class="grid">' +
+        '<div class="card"><h3>📦 스토어 · 빌드</h3><div class="links">' +
           '<a href="https://play.google.com/console" target="_blank" rel="noopener">Google Play Console <span>심사 · 리뷰 · 매출 ›</span></a>' +
           '<a href="https://appstoreconnect.apple.com" target="_blank" rel="noopener">App Store Connect <span>심사 · 리뷰 · 매출 ›</span></a>' +
-          '<a href="https://magic.codemagic.io/apps" target="_blank" rel="noopener">Codemagic <span>아이폰 빌드 ›</span></a></div></div>' +
-        '<div class="card"><h3>💬 손님 문의 · 홍보</h3><div class="links">' +
-          '<a href="#" data-go="support|sp_ac">💬 고객문의 · 가림 · 바로카 <span>앱 안 고객센터 ›</span></a>' +
-          '<a href="#" data-go="support|sp_bu">💬 고객문의 · 부름 · 누름 · 바로너 <span>앱 안 고객센터 ›</span></a>' +
-          '<a href="#" data-go="support|sp_dg">🏪 단골창구 관리 <span>신고 · 멈춤 · 확인됨 ›</span></a>' +
+          '<a href="https://magic.codemagic.io/apps" target="_blank" rel="noopener">Codemagic <span>아이폰 빌드 ›</span></a>' +
+          '<a href="https://developers.kakao.com/console/app" target="_blank" rel="noopener">카카오 개발자 <span>공유 키 · 도메인 ›</span></a></div></div>' +
+        '<div class="card"><h3>📣 홍보 · 채널</h3><div class="links">' +
           '<a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio <span>댓글 · 조회수 ›</span></a>' +
           '<a href="https://blog.naver.com/weveapp" target="_blank" rel="noopener">네이버 블로그 <span>weveapp ›</span></a>' +
           '<a href="https://www.instagram.com/weveapp_kr/" target="_blank" rel="noopener">인스타그램 <span>@weveapp_kr ›</span></a>' +
           '<a href="https://x.com/weveapp_kr" target="_blank" rel="noopener">X <span>@weveapp_kr ›</span></a>' +
           '<a href="https://www.tiktok.com/@weveapp" target="_blank" rel="noopener">틱톡 <span>@weveapp ›</span></a></div></div>' +
         '<div class="card"><h3>🛠 서버 · 메일</h3><div class="links">' +
-          '<a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Supabase <span>부름 · 에일리어스콜 서버 ›</span></a>' +
-          '<a href="https://mail.google.com" target="_blank" rel="noopener">Gmail <span>weapps.kr@gmail.com ›</span></a>' +
-          '<a href="https://firebase.google.com/" target="_blank" rel="noopener">Firebase <span>푸시 알림 ›</span></a></div></div>' +
-        '<div class="card"><h3>🌐 앱 사이트</h3><div class="links">' +
-          '<a href="https://burum.kr" target="_blank" rel="noopener">부름 · 누름 <span>burum.kr ›</span></a>' +
-          '<a href="https://aliascall.com" target="_blank" rel="noopener">가림 <span>aliascall.com ›</span></a>' +
-          '<a href="https://baronu.kr" target="_blank" rel="noopener">바로너 <span>baronu.kr ›</span></a>' +
-          '<a href="https://baroka.kr" target="_blank" rel="noopener">바로카 <span>baroka.kr ›</span></a>' +
-          '<a href="https://wafa.kr" target="_blank" rel="noopener">와파 <span>wafa.kr ›</span></a>' +
-          '<a href="https://dantok.kr" target="_blank" rel="noopener">단톡방 <span>dantok.kr ›</span></a>' +
-          '<a href="https://dangol.org" target="_blank" rel="noopener">단골창구 <span>dangol.org ›</span></a>' +
-          '<a href="https://koreanfortune.kr" target="_blank" rel="noopener">한국전통운세 <span>koreanfortune.kr ›</span></a>' +
-          '<a href="https://mylottolab.github.io/my-lotto-lab/" target="_blank" rel="noopener">알림로또 <span>mylottolab.github.io ›</span></a>' +
-          '<a href="https://paperlotto.com" target="_blank" rel="noopener">PaperLotto <span>paperlotto.com ›</span></a></div></div>' +
+          '<a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Supabase <span>부름 · 가림 · PaperLotto 서버 ›</span></a>' +
+          '<a href="https://dashboard.render.com" target="_blank" rel="noopener">Render <span>알림로또 서버 ›</span></a>' +
+          '<a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase <span>푸시 알림 ›</span></a>' +
+          '<a href="https://mail.google.com" target="_blank" rel="noopener">Gmail <span>weapps.kr@gmail.com ›</span></a></div></div>' +
+        '<div class="card"><h3>🛒 상품</h3><div class="links">' +
+          '<a href="https://lottopaper.com" target="_blank" rel="noopener">마킹된 로또용지 <span>lottopaper.com ›</span></a>' +
+          '<a href="https://wing.coupang.com" target="_blank" rel="noopener">쿠팡 Wing <span>판매자 센터 ›</span></a></div></div>' +
       '</div></div>';
     p.addEventListener('click', function(e){
+      var st = e.target.closest('[data-st]');
+      if (st) { var x = st.dataset.st.split('|'), a = APP[x[0]], v = STO[(STO.indexOf(stv(a, x[1])) + 1) % STO.length];
+        STV[a.id] = STV[a.id] || {}; STV[a.id][x[1]] = v; ls.set(STK, STV); st.dataset.v = v; st.textContent = STL[v]; return; }
+      var ap = e.target.closest('[data-app]');
+      if (ap) { var y = ap.dataset.app.split('|'); cur.pageOf[y[0]] = +y[1]; cur.app = y[0]; show('apps'); return; }
       var b = e.target.closest('[data-go]'); if (!b) return;
-      e.preventDefault(); var x = b.dataset.go.split('|'); show(x[0], x[1]);
+      e.preventDefault(); var z = b.dataset.go.split('|'); show(z[0], z[1]);
     });
     return p;
   }
 
+  /* 주소 하나에 화면 하나 */
+  function frameFor(url, title){
+    for (var k in frames) if (frames[k].dataset.url === url) return frames[k];
+    var f = document.createElement('iframe'); f.src = url; f.dataset.url = url; f.title = title || url;
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    $('stage').appendChild(f); frames[url] = f; return f;
+  }
+  function openLink(nav, url){
+    var o = document.createElement('a'); o.className = 'open'; o.textContent = '새 창으로 열기 ↗'; o.href = url; o.target = '_blank'; o.rel = 'noopener'; nav.appendChild(o);
+  }
+
   function show(mainId, subId){
-    var t = tab(mainId);
-    cur.main = t.id;
-    if (t.subs) { var ok = t.subs.some(function(s){ return s.id === subId; }); cur.sub = ok ? subId : (cur.subOf && cur.subOf[t.id]) || t.subs[0].id; }
-    else cur.sub = null;
-    cur.subOf = cur.subOf || {}; if (cur.sub) cur.subOf[t.id] = cur.sub;
-    save();
-    // 큰 탭
-    [].forEach.call($('main').children, function(b){ b.classList.toggle('on', b.dataset.id === t.id); b.style.setProperty('--c', tab(b.dataset.id).c); });
-    // 작은 탭
-    var sub = $('sub'); sub.innerHTML = ''; sub.style.setProperty('--c', t.c);
+    var t = tab(mainId); cur.main = t.id;
+    if (t.subs) { var ok = t.subs.some(function(s){ return s.id === subId; }); cur.sub = ok ? subId : cur.subOf[t.id] || t.subs[0].id; cur.subOf[t.id] = cur.sub; }
+    if (t.apps && subId && APP[subId]) cur.app = subId;
+    ls.set(KEY, cur);
+    [].forEach.call($('main').querySelectorAll('button'), function(b){ b.classList.toggle('on', b.dataset.id === t.id); b.style.setProperty('--c', tab(b.dataset.id).c); });
+    var sub = $('sub'), pages = $('pages'); sub.innerHTML = ''; pages.innerHTML = ''; sub.style.setProperty('--c', t.c);
+    var stage = $('stage'), url = null;
+    [].forEach.call(stage.children, function(el){ el.hidden = true; });
+    if (t.panel) { var hp = $('p_home') || stage.appendChild(homePanel()); hp.hidden = false; paintAlerts(); extras(t); return; }
     if (t.subs) {
       t.subs.forEach(function(s){
         var b = document.createElement('button'); b.type = 'button'; b.textContent = s.name; b.className = s.id === cur.sub ? 'on' : '';
         b.onclick = function(){ show(t.id, s.id); }; sub.appendChild(b);
       });
-      var s0 = t.subs.filter(function(s){ return s.id === cur.sub; })[0];
-      var o = document.createElement('a'); o.className = 'open'; o.textContent = '새 창으로 열기 ↗'; o.href = s0.url; o.target = '_blank'; o.rel = 'noopener'; sub.appendChild(o);
+      url = t.subs.filter(function(s){ return s.id === cur.sub; })[0].url; openLink(sub, url);
+    } else if (t.apps) {
+      SERVERS.forEach(function(sv){
+        var g = document.createElement('span'); g.className = 'grp'; g.textContent = sv.name; sub.appendChild(g);
+        APPS.filter(function(a){ return a.srv === sv.id; }).forEach(function(a){
+          var b = document.createElement('button'); b.type = 'button'; b.textContent = a.em + ' ' + a.name; b.className = a.id === cur.app ? 'on' : '';
+          b.style.setProperty('--c', a.c); b.onclick = function(){ show('apps', a.id); }; sub.appendChild(b);
+        });
+      });
+      var a = APP[cur.app] || APPS[0], pi = Math.min(cur.pageOf[a.id] || 0, a.pages.length - 1);
+      pages.style.setProperty('--c', a.c);
+      a.pages.forEach(function(pg, i){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = pg.n; b.className = i === pi ? 'on' : '';
+        b.onclick = function(){ cur.pageOf[a.id] = i; show('apps', a.id); }; pages.appendChild(b);
+      });
+      url = a.pages[pi].u; openLink(pages, url);
     }
-    // 내용
-    var stage = $('stage');
-    [].forEach.call(stage.children, function(el){ el.hidden = true; });
-    if (t.panel) { var hp = $('p_home') || stage.appendChild(homePanel()); hp.hidden = false; return; }
-    var key = cur.sub, f = frames[key];
-    var url = t.subs.filter(function(s){ return s.id === key; })[0].url;
-    // 같은 주소를 쓰는 탭(예: 통계)은 한 화면을 같이 씁니다
-    for (var k in frames) if (frames[k].dataset.url === url) { f = frames[k]; break; }
-    if (!f) {
-      f = document.createElement('iframe'); f.src = url; f.dataset.url = url; f.title = key;
-      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      stage.appendChild(f); frames[key] = f;
-    }
-    f.hidden = false;
-    var sum = $('sum');
+    var f = frameFor(url, t.id); f.hidden = false;
+    extras(t, f);
+  }
+
+  /* 통계 · 가입자 탭: 위에 두 서버 합계 줄 */
+  function extras(t, f){
+    var stage = $('stage'), sum = $('sum'), mb = $('mbar');
+    var all = function(cls, on){ [].forEach.call(stage.querySelectorAll('iframe'), function(x){ x.classList.toggle(cls, !!on && x.dataset.bar === cls); }); };
     if (t.id === 'stats') {
       if (!sum) { sum = document.createElement('div'); sum.id = 'sum'; stage.appendChild(sum); paintSum(); }
       sum.hidden = false;
-      /* 두 통계 화면을 모두 열어 둡니다(숨긴 쪽도 숫자를 보내오게) */
-      t.subs.forEach(function(s){
-        var ex = null; for (var k in frames) if (frames[k].dataset.url === s.url) ex = frames[k];
-        if (!ex) { ex = document.createElement('iframe'); ex.src = s.url; ex.dataset.url = s.url; ex.title = s.id; ex.hidden = true; stage.appendChild(ex); frames[s.id] = ex; }
-        ex.classList.add('withsum');
-      });
-      f.classList.add('withsum');
-    } else {
-      [].forEach.call(stage.querySelectorAll('iframe'), function(x){ x.classList.remove('withsum'); });
-    }
-    var mb = $('mbar');
+      t.subs.forEach(function(s){ var ex = frameFor(s.url, s.id); ex.dataset.bar = 'withsum'; if (ex !== f) ex.hidden = true; });
+      all('withsum', true);
+    } else { if (sum) sum.hidden = true; all('withsum', false); }
     if (t.id === 'members') {
       if (!mb) { mb = document.createElement('div'); mb.id = 'mbar'; stage.appendChild(mb); paintMem(); }
       mb.hidden = false;
-      /* 두 화면을 모두 열어 둡니다(숨긴 쪽도 표를 보내오게) */
-      t.subs.forEach(function(s){
-        var ex = null; for (var k in frames) if (frames[k].dataset.url === s.url) ex = frames[k];
-        if (!ex) { ex = document.createElement('iframe'); ex.src = s.url; ex.dataset.url = s.url; ex.title = s.id; ex.hidden = true; stage.appendChild(ex); frames[s.id] = ex; }
-        ex.classList.add('withmb');
-      });
-      f.classList.add('withmb');
-    } else { if (mb) mb.hidden = true; [].forEach.call(stage.querySelectorAll('iframe'), function(x){ x.classList.remove('withmb'); }); }
+      t.subs.forEach(function(s){ var ex = frameFor(s.url, s.id); ex.dataset.bar = 'withmb'; if (ex !== f) ex.hidden = true; });
+      all('withmb', true);
+    } else { if (mb) mb.hidden = true; all('withmb', false); }
   }
 
-  /* 🔴 2026-11-09 다섯 앱 매출 한 줄 — 두 통계 화면이 계산한 앱별 합계를 받아 모아 보여 줍니다(postMessage) */
+  /* 📊 두 통계 화면이 보낸 앱별 합계 (부름 · 누름 · 바로너 · 가림 · 바로카) */
   var REV = { ac: null, bu: null }, SUP = { ac: null, bu: null };
   var ORDER = ['부름', '누름', '바로너', '가림', '바로카'];
   function won(n){ return Number(n || 0).toLocaleString('ko-KR') + '원'; }
@@ -279,9 +357,9 @@ h2{font-size:15px;margin:6px 0 0;color:var(--sub)}
     Object.keys(su).forEach(function(k){ if (names.indexOf(k) < 0) names.push(k); });
     var cell = function(n, v, cls, g){ return '<div class="c ' + (cls || '') + '"><div class="k">' + n + '</div><div class="v">' + (v ? won(v.w) : '…') + '</div><div class="s">' + (v ? '결제 ' + v.o + '건' : '불러오는 중') + (g != null ? ' · 가입 ' + g.n + '명' + (g.t ? ' <b style="color:#e0632f">(오늘 +' + g.t + ')</b>' : '') : '') + '</div></div>'; };
     var per = function(k){ return REV[k] ? (REV[k].from + ' ~ ' + REV[k].to) : '로그인 필요'; };
-    box.innerHTML = '<div class="row">' + cell('다섯 앱 합계', (REV.ac || REV.bu) ? { o: to, w: tw } : null, 'tot', (SUP.ac || SUP.bu) ? { n: sut, t: stt } : null) +
+    box.innerHTML = '<div class="row">' + cell('두 서버 합계', (REV.ac || REV.bu) ? { o: to, w: tw } : null, 'tot', (SUP.ac || SUP.bu) ? { n: sut, t: stt } : null) +
       names.map(function(n){ var have = (n === '가림' || n === '바로카') ? REV.ac : REV.bu; var hs = (n === '가림' || n === '바로카') ? SUP.ac : SUP.bu; return cell(n, have ? (m[n] || { o: 0, w: 0 }) : null, '', hs ? { n: su[n] || 0, t: st[n] || 0 } : null); }).join('') + '</div>' +
-      '<div class="cap">기간 — 가림 · 바로카: ' + per('ac') + ' · 부름 · 누름 · 바로너: ' + per('bu') + ' (아래 통계 화면에서 기간을 바꾸면 함께 바뀝니다 · 원화 결제만)</div>';
+      '<div class="cap">기간 — 가림 서버: ' + per('ac') + ' · 부름 서버: ' + per('bu') + ' (아래 통계 화면에서 기간을 바꾸면 함께 바뀝니다 · 원화 결제만 · 14개 앱 전체 매출은 💰 매출 탭)</div>';
   }
   window.addEventListener('message', function(e){
     if (e.origin !== 'https://aliascall.com' && e.origin !== 'https://burum.kr') return;
@@ -290,13 +368,13 @@ h2{font-size:15px;margin:6px 0 0;color:var(--sub)}
     (d.type === 'weave_rev' ? REV : SUP)[d.src] = { from: d.from, to: d.to, apps: Array.isArray(d.apps) ? d.apps : [] }; paintSum();
   });
 
-  /* 🔴 2026-11-13 가입자 · 이용권 — 두 서버 화면이 보낸 표를 모아 다섯 앱 한 엑셀로 */
+  /* 👥 가입자 · 이용권 — 두 서버 화면이 보낸 표를 모아 한 엑셀로 */
   var MEMD = { ac: null, bu: null };
   function paintMem(){
     var box = $('mbar'); if (!box) return;
     var st = function(k, n){ var d = MEMD[k]; return '<span class="mbs">' + n + ': ' + (d ? '가입 ' + d.mem.length.toLocaleString() + '명 · 결제 ' + d.pay.length.toLocaleString() + '건' : '<i>로그인하면 채워집니다</i>') + '</span>'; };
-    box.innerHTML = '<b>다섯 앱 합치기</b>' + st('ac', '가림 · 바로카') + st('bu', '부름 · 누름 · 바로너') +
-      '<button type="button" class="tbtn" id="mbXl"' + (MEMD.ac || MEMD.bu ? '' : ' disabled') + '>⬇ 다섯 앱 한 엑셀로 받기</button>';
+    box.innerHTML = '<b>두 서버 합치기</b>' + st('ac', '가림 서버') + st('bu', '부름 서버') +
+      '<button type="button" class="tbtn" id="mbXl"' + (MEMD.ac || MEMD.bu ? '' : ' disabled') + '>⬇ 한 엑셀로 받기</button>';
     $('mbXl').onclick = memXlsx;
   }
   function memXlsx(){
@@ -305,7 +383,6 @@ h2{font-size:15px;margin:6px 0 0;color:var(--sub)}
       var by = function(k){ return function(a, b){ return String(b[k]).localeCompare(String(a[k])); }; };
       var mem = cat('mem').sort(by('가입일시')), pay = cat('pay').sort(by('결제일시'));
       var sh = function(rows){ var ws = XLSX.utils.json_to_sheet(rows); if (rows.length) ws['!cols'] = Object.keys(rows[0]).map(function(k){ return { wch: Math.min(40, Math.max(k.length * 2 + 2, 12)) }; }); return ws; };
-      /* 앱별 요약 */
       var sum = {}; mem.forEach(function(r){ var a = String(r['앱']).replace('(추정)', ''); sum[a] = sum[a] || { '앱': a, '가입자': 0, '이용권 산 사람': 0, '결제 건수': 0, '매출(원)': 0, '환불 건수': 0 }; sum[a]['가입자']++; if (r['결제 건수'] > 0) sum[a]['이용권 산 사람']++; });
       pay.forEach(function(r){ var a = r['앱']; sum[a] = sum[a] || { '앱': a, '가입자': 0, '이용권 산 사람': 0, '결제 건수': 0, '매출(원)': 0, '환불 건수': 0 }; if (r['상태'] === '환불') sum[a]['환불 건수']++; else { sum[a]['결제 건수']++; if (r['통화'] === 'KRW') sum[a]['매출(원)'] += Number(r['금액']) || 0; } });
       var wb = XLSX.utils.book_new();
@@ -314,43 +391,37 @@ h2{font-size:15px;margin:6px 0 0;color:var(--sub)}
       XLSX.utils.book_append_sheet(wb, sh(pay), '이용권 구매');
       var car = cat('car').sort(by('등록일시')); if (car.length) XLSX.utils.book_append_sheet(wb, sh(car), '차량 등록 (가림·바로카)');
       var d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
-      XLSX.writeFile(wb, 'weave_5apps_members_purchases_' + d + '.xlsx');
+      XLSX.writeFile(wb, 'weave_members_purchases_' + d + '.xlsx');
     };
     if (window.XLSX) return go();
     var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = go; document.head.appendChild(sc);
   }
-  /* 🔴 2026-11-15 고객문의 대기 건수 → 큰 탭 이름 옆 숫자 */
-  var SUPN = { ac: 0, bu: 0, dg: 0 };
-  window.addEventListener('message', function(e){
-    var d = e.data || {};
-    if (d.type === 'weave_dg' && e.origin === 'https://aliascall.com') { SUPN.dg = +d.reports || 0; }   /* 🏪 단골창구 신고 건수 */
-    else { if (d.type !== 'weave_sup') return;
-    if (!((d.src === 'ac' && e.origin === 'https://aliascall.com') || (d.src === 'bu' && e.origin === 'https://burum.kr'))) return;
-    SUPN[d.src] = +d.open || 0; }
-    var n = SUPN.ac + SUPN.bu + SUPN.dg;
-    var b = $('main').querySelector('[data-id="support"]'); if (b) b.textContent = '💬 고객문의' + (n ? ' (' + n + ')' : '');
-  });
-  /* 🔴 2026-11-22 단톡방 · 단골창구 신고 건수 → 그 탭 이름 옆 숫자 */
-  window.addEventListener('message', function(e){
-    var d = e.data || {}; if (e.origin !== 'https://aliascall.com') return;
-    var map = { weave_dt: ['dantok', '🗨 단톡방'], weave_dg: ['dangol', '🏪 단골창구'] }; var m = map[d.type]; if (!m) return;
-    var b = $('main').querySelector('[data-id="' + m[0] + '"]'); var n = +d.reports || 0; if (b) b.textContent = m[1] + (n ? ' (' + n + ')' : '');
-  });
   window.addEventListener('message', function(e){
     var d = e.data || {}; if (d.type !== 'weave_mem') return;
     if (!((d.src === 'ac' && e.origin === 'https://aliascall.com') || (d.src === 'bu' && e.origin === 'https://burum.kr'))) return;
     MEMD[d.src] = { mem: Array.isArray(d.mem) ? d.mem : [], pay: Array.isArray(d.pay) ? d.pay : [], car: Array.isArray(d.car) ? d.car : [] }; paintMem();
   });
 
+  /* 🔔 고객문의 대기 · 방 신고 · 가게 신고 숫자 */
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.type === 'weave_sup' && ((d.src === 'ac' && e.origin === 'https://aliascall.com') || (d.src === 'bu' && e.origin === 'https://burum.kr'))) N['sup_' + d.src] = +d.open || 0;
+    else if (d.type === 'weave_dt' && e.origin === 'https://aliascall.com') N.dt = +d.reports || 0;
+    else if (d.type === 'weave_dg' && e.origin === 'https://aliascall.com') N.dg = +d.reports || 0;
+    else return;
+    paintAlerts();
+  });
+
   TABS.forEach(function(t){
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = t.name; b.dataset.id = t.id;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = t.name; b.dataset.id = t.id; if (t.apps) b.className = 'apps';
     b.onclick = function(){ show(t.id); }; $('main').appendChild(b);
   });
   $('reload').onclick = function(){
     var f = [].filter.call($('stage').querySelectorAll('iframe'), function(x){ return !x.hidden; })[0];
     if (f) { try { f.contentWindow.location.reload(); } catch (e) { f.src = f.dataset.url; } }
+    else if (cur.main === 'home') location.reload();
   };
-  // 낮 · 밤
+  /* 낮 · 밤 */
   var TK = 'weave_admin_theme';
   function applyTheme(v){ if (v) document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme');
     $('theme').textContent = (v || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark' ? '☀️' : '🌙'; }
@@ -360,14 +431,14 @@ h2{font-size:15px;margin:6px 0 0;color:var(--sub)}
     var now = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     var nx = now === 'dark' ? 'light' : 'dark'; try { localStorage.setItem(TK, nx); } catch (e) {} applyTheme(nx);
   };
-  var last = load();
-  if (last && last.subOf) cur.subOf = last.subOf;
-  show(last ? last.main : 'home', last ? last.sub : null);
-  /* 고객문의 두 화면을 미리 숨겨 열어 둡니다(대기 건수를 받으려고) */
+  var last = ls.get(KEY, null);
+  if (last) { cur.subOf = last.subOf || {}; cur.pageOf = last.pageOf || {}; if (APP[last.app]) cur.app = last.app; }
+  show(last ? last.main : 'home', last ? (last.main === 'apps' ? last.app : last.sub) : null);
+  /* 알림 숫자를 받으려고 고객문의 두 화면 · 방 신고 · 가게 신고 화면을 숨겨서 미리 열어 둡니다 */
   setTimeout(function(){
-    tab('support').subs.forEach(function(s){
-      for (var k in frames) if (frames[k].dataset.url === s.url) return;
-      var f = document.createElement('iframe'); f.src = s.url; f.dataset.url = s.url; f.title = s.id; f.hidden = true; $('stage').appendChild(f); frames[s.id] = f;
+    var vis = [].filter.call($('stage').querySelectorAll('iframe'), function(x){ return !x.hidden; })[0] || null;
+    [tab('support').subs[0].url, tab('support').subs[1].url, AC + 'aliascall_admin_dantok.html?k=', AC + 'aliascall_admin_dangol.html'].forEach(function(u){
+      var f = frameFor(u, 'preload'); if (f !== vis) f.hidden = true;
     });
   }, 1500);
 })();
