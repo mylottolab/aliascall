@@ -152,9 +152,9 @@ td a:hover{text-decoration:underline}
       pages:[ { n:'일일 통계', u: BU + 'burum_admin_stats.html' }, { n:'가입자 · 결제', u: BU + 'burum_admin_members.html' }, { n:'이용권 주기', u: BU + 'alias_admin.html' }, { n:'번호 · 선물', u: BU + 'burum_admin_numbers.html' },
               { n:'추천 영상', u: BU + 'burum_admin_videos.html' }, { n:'배경음', u: BU + 'burum_admin_music.html' } ] },
     { id:'baroka', name:'바로카', em:'🚗', c:'#1b2d6b', srv:'ac', site:'baroka.kr', pkg:'com.weaveapp.baroka', g:'live', a:'live',
-      pages:[ { n:'갤러리 신고 · 등록권 · 타일 광고', u: BK + 'admin.html' } ] },
+      pages:[ { n:'일일 통계', u: AC + 'aliascall_admin_stats.html' }, { n:'가입자 · 결제', u: AC + 'aliascall_admin_members.html' }, { n:'갤러리 신고 · 등록권 · 타일 광고', u: BK + 'admin.html' } ] },
     { id:'garim', name:'가림콜', em:'🟩', c:'#0d7466', srv:'ac', site:'aliascall.com', pkg:'com.weaveapp.aliascall', g:'live', a:'live',
-      pages:[ { n:'통합 관리(회원 · 결제 · 신고)', u: AC + 'aliascall_admin_dashboard.html' }, { n:'일일 통계', u: AC + 'aliascall_admin_stats.html' },
+      pages:[ { n:'일일 통계', u: AC + 'aliascall_admin_stats.html' }, { n:'가입자 · 결제', u: AC + 'aliascall_admin_members.html' }, { n:'통합 관리(회원 · 신고 · 이용권 주기)', u: AC + 'aliascall_admin_dashboard.html' },
               { n:'업체 심사', u: AC + 'aliascall_admin_verify.html' }, { n:'무통장입금', u: AC + 'aliascall_admin_bank_transfers.html' }, { n:'회선번호', u: AC + 'aliascall_admin_numbers.html' } ] },
     { id:'dantok', name:'단톡방', em:'💬', c:'#5B4BD6', srv:'ac', site:'dantok.kr', pkg:'com.weaveapp.dantok', g:'live', a:'live',
       pages:[ { n:'방 · 신고 · 멈춤', u: AC + 'aliascall_admin_dantok.html?k=dantok' } ] },
@@ -199,7 +199,7 @@ td a:hover{text-decoration:underline}
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
   var ls = { get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
              set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  var KEY = 'weave_admin_tab_v3';
+  var KEY = 'weave_admin_tab_v4';
   var frames = {};          // 한 번 연 화면은 그대로 둡니다(다시 로그인하지 않게)
   var cur = { main:'home', sub:null, subOf:{}, app:'ppo', pageOf:{} };
   function tab(id){ for (var i = 0; i < TABS.length; i++) if (TABS[i].id === id) return TABS[i]; return TABS[0]; }
