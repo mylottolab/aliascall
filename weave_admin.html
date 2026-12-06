@@ -137,10 +137,10 @@ td a:hover{text-decoration:underline}
     { id:'al', name:'알림로또 서버', note:'관리자 키' },
     { id:'pl', name:'PaperLotto 서버', note:'PaperLotto 관리자 계정' } ];
 
-  /* ── 14개 앱 ──  g / a = 구글 · 애플 기본 상태(2026-12-06 기준, 눌러서 바꾸면 이 브라우저에 저장)
+  /* ── 14개 앱 ──  g / a = 구글 · 애플 기본 상태(2026-12-07 기준, 눌러서 바꾸면 이 브라우저에 저장)
         상태: live 출시 · review 심사 중 · prep 준비 · reject 반려 · none 없음 */
   var APPS = [
-    { id:'ppo', name:'폰플러스원', em:'📱', c:'#2B4FD8', srv:'bu', site:'phoneplusone.com', pkg:'com.weaveapp.phoneplusone', g:'review', a:'review',
+    { id:'ppo', name:'폰플러스원', em:'📱', c:'#2B4FD8', srv:'bu', site:'phoneplusone.com', pkg:'com.weaveapp.phoneplusone', g:'review', a:'live',
       pages:[ { n:'요금제 · 결제 · 선물', u: BU + 'ppo_admin.html' } ] },
     { id:'wafa', name:'와파', em:'📶', c:'#1E8C7C', srv:'bu', site:'wafa.kr', pkg:'com.weaveapp.wafa', g:'live', a:'live',
       pages:[ { n:'가입 · 구독 · 번호 · 결제', u: BU + 'wafa_admin.html' } ] },
@@ -158,9 +158,9 @@ td a:hover{text-decoration:underline}
               { n:'업체 심사', u: AC + 'aliascall_admin_verify.html' }, { n:'무통장입금', u: AC + 'aliascall_admin_bank_transfers.html' }, { n:'회선번호', u: AC + 'aliascall_admin_numbers.html' } ] },
     { id:'dantok', name:'단톡방', em:'💬', c:'#5B4BD6', srv:'ac', site:'dantok.kr', pkg:'com.weaveapp.dantok', g:'live', a:'live',
       pages:[ { n:'방 · 신고 · 멈춤', u: AC + 'aliascall_admin_dantok.html?k=dantok' } ] },
-    { id:'yaja', name:'야자타임공화국', em:'🗣', c:'#1565C0', srv:'ac', site:'dantok.kr/yaja/', pkg:'com.weaveapp.yajatime', g:'review', a:'review',
+    { id:'yaja', name:'야자타임공화국', em:'🗣', c:'#1565C0', srv:'ac', site:'dantok.kr/yaja/', pkg:'com.weaveapp.yajatime', g:'review', a:'live',
       pages:[ { n:'방 · 신고 · 멈춤', u: AC + 'aliascall_admin_dantok.html?k=yaja' } ] },
-    { id:'boss', name:'BOSS공화국', em:'👑', c:'#8A5A00', srv:'ac', site:'dantok.kr/boss/', pkg:'com.weaveapp.bossrepublic', g:'review', a:'review',
+    { id:'boss', name:'BOSS공화국', em:'👑', c:'#8A5A00', srv:'ac', site:'dantok.kr/boss/', pkg:'com.weaveapp.bossrepublic', g:'review', a:'live',
       pages:[ { n:'나라(방) · 신고 · 멈춤', u: AC + 'aliascall_admin_dantok.html?k=boss' } ] },
     { id:'dangol', name:'단골창구', em:'🏪', c:'#C2410C', srv:'ac', site:'dangol.org', pkg:'com.weaveapp.dangol', g:'live', a:'live',
       pages:[ { n:'가게 · 신고 · 멈춤 · 확인됨', u: AC + 'aliascall_admin_dangol.html' } ] },
@@ -207,7 +207,7 @@ td a:hover{text-decoration:underline}
 
   /* ── 스토어 상태 (이 브라우저에 저장) ── */
   var STL = { live:'출시', review:'심사 중', prep:'준비', reject:'반려', none:'—' }, STO = ['live', 'review', 'prep', 'reject', 'none'];
-  var STK = 'weave_admin_store_v1', STV = ls.get(STK, {});
+  var STK = 'weave_admin_store_v2', STV = ls.get(STK, {});
   function stv(a, s){ return (STV[a.id] && STV[a.id][s]) || a[s]; }
 
   /* ── 알림 숫자 (자식 화면이 보내옴) ── */
