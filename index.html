@@ -2024,7 +2024,8 @@ function renderLoginStatus(){
   const el = document.getElementById('loginStatus');
   const t = I18N[currentLang];
   if (cachedSession) {
-    el.innerHTML = (cachedNickname || '') + t.loggedInSuffix + ' · <a href="#" id="homeLogoutLink" style="text-decoration:underline;">' + t.logoutLink + '</a>';
+    el.innerHTML = (cachedNickname ? cachedNickname + t.loggedInSuffix : (currentLang === 'en' ? 'Logged in' : '로그인됨')) +   /* 🔴 2026-12-08 닉네임이 없으면 「로그인됨」만 */
+       ' · <a href="#" id="homeLogoutLink" style="text-decoration:underline;">' + t.logoutLink + '</a>';
     const logoutLink = document.getElementById('homeLogoutLink');
     if (logoutLink) {
       logoutLink.addEventListener('click', async (e) => {
@@ -2080,7 +2081,7 @@ function renderLoginStatus(){
 })();
 </script>
 <script src="aliascall_brand.js?v=20261113a"></script>
-<script src="whatsnew.js?v=20261127a" data-app="aliascall" data-after="#loginStatus" data-inset="1" defer></script>
+<script src="whatsnew.js?v=20261208a" data-app="aliascall" data-after="#loginStatus" data-inset="1" defer></script>
 <script src="weave_interp_entry.js?v=20261129b" charset="utf-8" defer data-url="https://qmwaraittiurkynszjts.supabase.co" data-key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y" data-before=".home-grid"></script>
 </body>
 </html>

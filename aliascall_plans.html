@@ -159,6 +159,8 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--coral); outline-o
 .goal .gt b{ display:block; font-size:15.5px; line-height:1.35; }
 .goal .gt span{ display:block; font-size:12px; color:var(--ink-soft); margin-top:3px; line-height:1.5; }
 .goal .gp{ flex:0 0 auto; font-size:11.5px; line-height:1.45; font-weight:800; color:var(--teal-deep); text-align:right; }
+/* 🔴 2026-12-08 좁은 폰: 가격을 제목 아래로 내려 설명이 눌리지 않게 */
+@media (max-width:480px){ .goal{ display:grid; grid-template-columns:auto 1fr; column-gap:12px; row-gap:6px; } .goal .gp{ grid-column:2; text-align:left; } }
 .goal-all{ display:block; width:100%; margin-top:10px; background:none; border:1.5px dashed rgba(18,63,61,.35); border-radius:14px; padding:12px;
   font-family:inherit; font-size:13.5px; font-weight:700; color:var(--teal-deep); cursor:pointer; }
 .goal-back{ background:none; border:none; padding:6px 0; margin:0 0 6px; font-family:inherit; font-size:13.5px; font-weight:700; color:var(--teal-deep); cursor:pointer; }
