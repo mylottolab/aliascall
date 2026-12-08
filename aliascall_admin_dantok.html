@@ -44,7 +44,7 @@ td button{ border:1px solid var(--line); background:#fff; border-radius:8px; pad
 <div class="bar" id="kbar"><button type="button" class="on" data-k="">모든 앱</button><button type="button" data-k="dantok">💬 단톡방</button><button type="button" data-k="yaja">🗣 야자타임공화국</button><button type="button" data-k="boss">👑 BOSS공화국</button><span class="small" id="knote"></span></div>
 <div class="bar"><button type="button" class="on" data-f="rep">🚩 신고 들어온 방</button><button type="button" data-f="active">운영 중</button><button type="button" data-f="blocked">멈춤</button><button type="button" data-f="">전체</button>
 <input id="q" placeholder="방 이름 · 코드 · 방장 찾기"><span class="small" id="cnt"></span></div>
-<div class="tbl"><table><thead><tr><th>방</th><th>상태</th><th>이용 기간</th><th>방장</th><th>인원 · 글</th><th>저장 공간</th><th>신고</th><th>할 일</th></tr></thead><tbody id="tb"><tr><td colspan="8">불러오는 중…</td></tr></tbody></table></div>
+<p class="small" style="margin:6px 0">이용 기간: 처음 7일 무료 + 결제(1년 연장)로 늘어난 날. 「기간 끝」은 이 기간이 지나 읽기만 되는 상태이고, 관리자가 막은 「멈춤」과 다릅니다. 「방장이 정한 끝나는 날」은 방장이 직접 넣은 날로 결제와 관계없습니다.</p><div class="tbl"><table><thead><tr><th>방</th><th>상태</th><th>이용 기간</th><th>방장</th><th>인원 · 글</th><th>저장 공간</th><th>신고</th><th>할 일</th></tr></thead><tbody id="tb"><tr><td colspan="8">불러오는 중…</td></tr></tbody></table></div>
 <p class="small">· 신고가 들어오면 신고된 글과 사유를 보고 [⛔ 멈춤]을 누르세요. 멈춘 방은 「운영 규칙 때문에 멈췄어요」로 나오고 글을 쓸 수 없습니다.<br>· 확인을 마친 신고는 [신고 처리함]을 누르면 목록에서 빠집니다. 방 내용은 개인정보라 이 화면에 보이지 않고, 신고된 글 한 줄만 보입니다.</p>
 </main>
 <script>
@@ -74,7 +74,7 @@ function paint(){
   el('cnt').textContent = rows.length + '개';
   el('tb').innerHTML = rows.length ? rows.map((d) => {
     const off = d.status === 'active' && new Date(d.until) < new Date();
-    return '<tr><td><span class="tag k-' + (d.kind || 'dantok') + '">' + (KN[d.kind || 'dantok'] || d.kind) + '</span> <b>' + esc(d.name) + '</b><br><span class="small">코드 ' + esc(d.code) + ' · ' + kst(d.created_at) + ' 개설' + (d.ends_on ? ' · ' + esc(d.ends_on) + ' 닫힘 예정' : '') + '</span></td>' +
+    return '<tr><td><span class="tag k-' + (d.kind || 'dantok') + '">' + (KN[d.kind || 'dantok'] || d.kind) + '</span> <b>' + esc(d.name) + '</b><br><span class="small">코드 ' + esc(d.code) + ' · ' + kst(d.created_at) + ' 개설' + (d.ends_on ? ' · <span title="방장이 방을 만들 때 직접 정한 날입니다. 결제 · 이용 기간과는 관계없습니다.">방장이 정한 끝나는 날 ' + esc(d.ends_on) + '</span>' : '') + '</span></td>' +
       '<td><span class="tag t-' + (off ? 'off' : d.status) + '">' + (off ? '기간 끝' : { active: '운영', blocked: '멈춤', closed: '닫음' }[d.status] || d.status) + '</span></td>' +
       '<td>' + kst(d.until) + '</td><td>' + esc(d.owner_nick || '') + '<br><span class="small">' + esc(loginId(d.owner_login)) + '</span></td>' +
       '<td>' + d.people + '명 · ' + d.msgs + '개<br><span class="small">마지막 ' + kst(d.last_msg_at) + '</span></td><td>' + gb(d.used_bytes) + ' / ' + gb(d.quota_bytes) + '</td>' +
