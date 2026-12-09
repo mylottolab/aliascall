@@ -57,6 +57,13 @@ tr.row{ cursor:pointer; } tr.row:hover td{ background:#FAFBFC; } tr.open td{ bac
 <p class="small">· 줄을 누르면 신청 내용과 기록이 펼쳐집니다. 단계를 바꾸거나 메모를 남기면 기록에 쌓입니다.<br>
 · 「업체에게도 보이기」를 켠 메모는 업체가 접수번호로 진행 조회할 때 보입니다. 내부 메모(가격 · 내부 사정)는 켜지 마세요.<br>
 · 긴급 신고는 들어오는 대로 맨 위에 빨갛게 보입니다. 30분 안에 전화하는 것을 목표로 해 주세요.</p>
+<section id="staffBox" hidden style="margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px">
+  <b style="font-size:15px">👥 팀원 관리 — 따로 된 접수 관리 화면</b>
+  <p class="small" style="margin:6px 0 10px">맡긴 팀은 <b>https://ransom119.kr/staff/</b> 에서 로그인합니다. 여기 등록한 이메일만 들어갈 수 있고, 보안 영업 신청만 보입니다(다른 앱 · 회원 · 매출은 안 보임).<br>
+  팀원은 처음에 그 화면에서 이메일과 비밀번호를 정해 「비밀번호 만들기」를 누르면 됩니다. 「해제」하면 바로 못 들어갑니다.</p>
+  <div class="bar"><input id="stEmail" type="email" placeholder="팀원 이메일"><input id="stName" placeholder="이름 · 소속 (예: 보안팀 김OO)" style="min-width:180px"><button type="button" id="stAdd" class="on">등록</button></div>
+  <div class="tbl"><table style="min-width:560px"><thead><tr><th>이메일</th><th>이름 · 소속</th><th>계정</th><th>상태</th><th></th></tr></thead><tbody id="stTb"></tbody></table></div>
+</section>
 </main>
 <script>
 let sb = null, D = [], F = 'open', OPEN = null;
@@ -136,6 +143,25 @@ async function save(e){
   await load();
 }
 document.querySelectorAll('.bar [data-f]').forEach((b) => b.onclick = () => { document.querySelectorAll('.bar [data-f]').forEach((x) => x.classList.toggle('on', x === b)); F = b.dataset.f; paint(); });
+async function loadStaff(){
+  const { data, error } = await sb.rpc('admin_sec_staff_list');
+  if (error) { el('staffBox').hidden = true; return; }      // 서버에 weave_sec_staff.sql 실행 전이거나 전체 관리자가 아님
+  el('staffBox').hidden = false;
+  el('stTb').innerHTML = (data || []).length ? data.map((s) => '<tr><td>' + esc(s.email) + '</td><td>' + esc(s.name || '') + '</td><td class="small">' + (s.joined ? '만듦' : '아직 안 만듦') + '</td>' +
+    '<td><span class="tag ' + (s.active ? 's-done">사용 중' : 's-closed">해제됨') + '</span></td>' +
+    '<td><button type="button" data-st="' + esc(s.email) + '" data-on="' + (s.active ? '0' : '1') + '" style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer">' + (s.active ? '해제' : '다시 사용') + '</button></td></tr>').join('')
+    : '<tr><td colspan="5" class="small">등록된 팀원이 없습니다.</td></tr>';
+  el('stTb').querySelectorAll('[data-st]').forEach((b) => b.onclick = async () => {
+    const { error: e2 } = await sb.rpc('admin_sec_staff_set', { p_email: b.dataset.st, p_name: null, p_active: b.dataset.on === '1' });
+    if (e2) { alertBox('바꾸지 못했습니다: ' + e2.message); return; } loadStaff();
+  });
+}
+el('stAdd').onclick = async () => {
+  const email = el('stEmail').value.trim(); if (!email) return;
+  const { data, error } = await sb.rpc('admin_sec_staff_set', { p_email: email, p_name: el('stName').value.trim() || null, p_active: true });
+  if (error || !data || !data.ok) { alertBox('등록하지 못했습니다: ' + ((error && error.message) || (data && data.error === 'email' ? '이메일 형식을 확인해 주세요.' : ''))); return; }
+  el('stEmail').value = ''; el('stName').value = ''; loadStaff();
+};
 el('q').oninput = paint; el('reload').onclick = load;
 setInterval(() => { if (sb && !document.hidden && !OPEN) load(); }, 60000);   // 1분마다 새 신청 확인(펼친 줄이 없을 때)
 
@@ -146,7 +172,7 @@ async function START(){
   if (!session) { el('login').style.display = 'flex'; return; }
   const { data: ok, error } = await sb.rpc('is_global_admin');
   if (error || ok !== true) { await sb.auth.signOut(); el('login').style.display = 'flex'; el('loginErr').textContent = '관리자 권한이 없는 계정입니다.'; el('loginErr').style.display = 'block'; return; }
-  el('login').style.display = 'none'; el('who').textContent = session.user.email || ''; load();
+  el('login').style.display = 'none'; el('who').textContent = session.user.email || ''; load(); loadStaff();
 }
 el('lGo').addEventListener('click', async () => {
   el('loginErr').style.display = 'none';
