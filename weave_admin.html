@@ -164,6 +164,8 @@ td a:hover{text-decoration:underline}
       pages:[ { n:'나라(방) · 신고 · 멈춤', u: AC + 'aliascall_admin_dantok.html?k=boss' } ] },
     { id:'dangol', name:'단골창구', em:'🏪', c:'#C2410C', srv:'ac', site:'dangol.org', pkg:'com.weaveapp.dangol', g:'live', a:'live',
       pages:[ { n:'가게 · 신고 · 멈춤 · 확인됨', u: AC + 'aliascall_admin_dangol.html' } ] },
+    { id:'dangolbang', name:'단골방', em:'🏠', c:'#B45309', srv:'ac', site:'dangolbang.kr', pkg:'com.weaveapp.dangolbang', g:'prep', a:'prep',
+      pages:[ { n:'신고 · 정지 · 방 멈춤 · 방 목록', u: AC + 'aliascall_admin_dangolbang.html' } ] },
     { id:'kfortune', name:'한국전통운세', em:'🔮', c:'#A9322A', srv:'al', site:'koreanfortune.kr', pkg:'com.weaveapp.kfortune', g:'none', a:'review',
       pages:[ { n:'주문 · 매출 · 이용권', u: AL + 'fortune_admin.html' }, { n:'사이트 보기', u:'https://koreanfortune.kr/' }, { n:'소개 페이지 · 영상', u:'https://koreanfortune.kr/intro/' } ] },
     { id:'allim', name:'알림로또', em:'🎱', c:'#d9480f', srv:'al', site:'mylottolab.github.io/my-lotto-lab', pkg:'com.weaveapp.mylottolab', g:'live', a:'live', lotto:true,
@@ -188,10 +190,11 @@ td a:hover{text-decoration:underline}
       { id:'sp_ac', name:'가림 서버 앱', url: AC + 'aliascall_admin_support.html' },
       { id:'sp_bu', name:'부름 서버 앱', url: BU + 'burum_admin_support.html' } ]},
     { id:'safety', name:'🛡 신고 · 정지', c:'#8A2E2E', subs:[
-      { id:'sf_ac', name:'가림 서버 (가림콜 · 바로카 · 단톡 · 야자 · BOSS · 단골)', url: AC + 'aliascall_admin_safety.html' },
+      { id:'sf_ac', name:'가림 서버 (가림콜 · 바로카 · 단톡 · 야자 · BOSS · 단골 · 단골방)', url: AC + 'aliascall_admin_safety.html' },
       { id:'sf_bu', name:'부름 서버 (폰플러스원 · 와파 · 부름 · 누름 · 바로너)', url: BU + 'burum_admin_safety.html' },
       { id:'sf_dt', name:'단톡 · 야자 · BOSS 방 신고', url: AC + 'aliascall_admin_dantok.html?k=' },
-      { id:'sf_dg', name:'단골창구 가게 신고', url: AC + 'aliascall_admin_dangol.html' } ]},
+      { id:'sf_dg', name:'단골창구 가게 신고', url: AC + 'aliascall_admin_dangol.html' },
+      { id:'sf_dgb', name:'단골방 신고 · 정지 · 방 멈춤', url: AC + 'aliascall_admin_dangolbang.html' } ]},
     { id:'partner', name:'💼 대리점', c:'#c0532e', subs:[ { id:'pt_admin', name:'대리점 심사 · 정산', url: AC + 'aliascall_admin_partners.html' } ]},
     { id:'sec', name:'🔐 보안 영업', c:'#1F8A70', subs:[ { id:'sec_leads', name:'랜섬119 — 진단 신청 · 긴급 신고', url: AC + 'aliascall_admin_security.html' } ]},
     { id:'apps', name:'📱 앱별 관리', c:'var(--acc)', apps:true }
@@ -212,15 +215,15 @@ td a:hover{text-decoration:underline}
   function stv(a, s){ return (STV[a.id] && STV[a.id][s]) || a[s]; }
 
   /* ── 알림 숫자 (자식 화면이 보내옴) ── */
-  var N = { sup_ac: null, sup_bu: null, dt: null, dg: null };
+  var N = { sup_ac: null, sup_bu: null, dt: null, dg: null, dgb: null };
   function paintAlerts(){
     var box = $('alerts'); if (!box) return;
     var sup = (N.sup_ac == null && N.sup_bu == null) ? null : (N.sup_ac || 0) + (N.sup_bu || 0);
     var cell = function(k, v, go, unit){ return '<button type="button" class="al' + (v ? ' hot' : '') + '" data-go="' + go + '"><div class="k">' + k + '</div><div class="v">' + (v == null ? '…' : v + unit) + '</div></button>'; };
-    box.innerHTML = cell('💬 기다리는 고객문의', sup, 'support', '건') + cell('🚩 단톡 · 야자 · BOSS 방 신고', N.dt, 'safety|sf_dt', '건') + cell('🏪 단골창구 신고', N.dg, 'safety|sf_dg', '건') +
+    box.innerHTML = cell('💬 기다리는 고객문의', sup, 'support', '건') + cell('🚩 단톡 · 야자 · BOSS 방 신고', N.dt, 'safety|sf_dt', '건') + cell('🏪 단골창구 신고', N.dg, 'safety|sf_dg', '건') + cell('🏠 단골방 신고', N.dgb, 'safety|sf_dgb', '건') +
       '<button type="button" class="al" data-go="sales"><div class="k">💰 매출 센터</div><div class="v" style="font-size:15px;padding-top:5px">14개 앱 보기 ›</div></button>';
     var b = $('main').querySelector('[data-id="support"]'); if (b) b.textContent = '💬 고객문의' + (sup ? ' (' + sup + ')' : '');
-    var s = $('main').querySelector('[data-id="safety"]'); var sn = (N.dt || 0) + (N.dg || 0); if (s) s.textContent = '🛡 신고 · 정지' + (sn ? ' (' + sn + ')' : '');
+    var s = $('main').querySelector('[data-id="safety"]'); var sn = (N.dt || 0) + (N.dg || 0) + (N.dgb || 0); if (s) s.textContent = '🛡 신고 · 정지' + (sn ? ' (' + sn + ')' : '');
   }
 
   function homePanel(){
@@ -240,7 +243,7 @@ td a:hover{text-decoration:underline}
     }).join('');
     p.innerHTML = '<div class="wrap">' +
       '<h2>🔔 지금 볼 것 <small>관리자 로그인이 된 화면이 숫자를 보내옵니다</small></h2><div class="alerts" id="alerts"></div>' +
-      '<h2>📱 14개 앱 <small>스토어 상태는 눌러서 바꿀 수 있어요 (이 브라우저에 저장)</small></h2>' +
+      '<h2>📱 15개 앱 <small>스토어 상태는 눌러서 바꿀 수 있어요 (이 브라우저에 저장)</small></h2>' +
       '<div class="legend">' + STO.map(function(k){ return '<span class="st" data-v="' + k + '" style="cursor:default">' + STL[k] + '</span>'; }).join('') + '</div>' +
       groups +
       '<div class="note">위 줄은 <b>하는 일</b>(매출 · 통계 · 가입자 · 고객문의 · 신고 · 대리점 · 보안 영업), 오른쪽 끝 <b>📱 앱별 관리</b>는 앱마다 관리 화면입니다. 한 번 연 화면은 다른 탭으로 옮겨도 그대로 남아 있습니다.<br>' +
@@ -409,6 +412,7 @@ td a:hover{text-decoration:underline}
     if (d.type === 'weave_sup' && ((d.src === 'ac' && e.origin === 'https://aliascall.com') || (d.src === 'bu' && e.origin === 'https://burum.kr'))) N['sup_' + d.src] = +d.open || 0;
     else if (d.type === 'weave_dt' && e.origin === 'https://aliascall.com') N.dt = +d.reports || 0;
     else if (d.type === 'weave_dg' && e.origin === 'https://aliascall.com') N.dg = +d.reports || 0;
+    else if (d.type === 'weave_dgb' && e.origin === 'https://aliascall.com') N.dgb = +d.reports || 0;
     else return;
     paintAlerts();
   });
@@ -438,7 +442,7 @@ td a:hover{text-decoration:underline}
   /* 알림 숫자를 받으려고 고객문의 두 화면 · 방 신고 · 가게 신고 화면을 숨겨서 미리 열어 둡니다 */
   setTimeout(function(){
     var vis = [].filter.call($('stage').querySelectorAll('iframe'), function(x){ return !x.hidden; })[0] || null;
-    [tab('support').subs[0].url, tab('support').subs[1].url, AC + 'aliascall_admin_dantok.html?k=', AC + 'aliascall_admin_dangol.html'].forEach(function(u){
+    [tab('support').subs[0].url, tab('support').subs[1].url, AC + 'aliascall_admin_dantok.html?k=', AC + 'aliascall_admin_dangol.html', AC + 'aliascall_admin_dangolbang.html'].forEach(function(u){
       var f = frameFor(u, 'preload'); if (f !== vis) f.hidden = true;
     });
   }, 1500);

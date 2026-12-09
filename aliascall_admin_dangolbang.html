@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>단골방 신고 · 정지 관리</title>
+<!-- 🏠 2026-12-10 종합관리자 · 단골방 — 신고 처리(글 가리기 · 이용 정지 · 방에서 내보내기 · 방 멈춤) · 방 목록 · 정지된 사람 (baroka/sql/43_dangolbang_forget_admin.sql) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{ --bg:#F4F6F8; --card:#fff; --ink:#16212E; --soft:#5A6878; --line:#DDE3EA; --acc:#B45309; --bad:#B4412F; --ok:#1F8A4C; }
+*{ box-sizing:border-box; } [hidden]{ display:none !important; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif; font-size:14px; }
+header{ background:var(--acc); color:#fff; padding:12px 18px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+header h1{ margin:0; font-size:17px; } header .who{ margin-left:auto; font-size:12.5px; opacity:.85; }
+header button{ background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:8px; padding:6px 11px; font-size:12.5px; cursor:pointer; }
+main{ max-width:1300px; margin:0 auto; padding:14px; }
+.bar{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+.bar button{ border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 13px; font-weight:800; cursor:pointer; }
+.bar button.on{ background:var(--acc); color:#fff; border-color:var(--acc); }
+.bar input{ border:1px solid var(--line); border-radius:8px; padding:7px 9px; font:inherit; }
+.tbl{ overflow:auto; background:#fff; border:1px solid var(--line); border-radius:12px; }
+table{ border-collapse:collapse; width:100%; min-width:980px; } th,td{ padding:9px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; } th{ background:#FBF1E4; font-size:12.5px; }
+.tag{ display:inline-block; border-radius:20px; padding:1px 8px; font-size:11.5px; font-weight:800; background:#EEF1F4; color:var(--soft); }
+.t-live,.t-trial{ background:#E3F4EA; color:var(--ok); } .t-blocked{ background:#FBEAE6; color:var(--bad); } .t-locked,.t-wait_pay{ background:#FFF3D6; color:#9A6400; }
+td button{ border:1px solid var(--line); background:#fff; border-radius:8px; padding:5px 9px; font-size:12px; cursor:pointer; margin:2px 0; }
+td button.red{ color:var(--bad); border-color:#EBC3BA; }
+.q{ background:#FAFBFC; border-left:3px solid var(--line); padding:6px 9px; border-radius:6px; white-space:pre-wrap; word-break:break-all; }
+.small{ font-size:12px; color:var(--soft); } .rep{ color:var(--bad); font-weight:800; }
+.err{ display:none; background:#FBEAE6; color:var(--bad); border-radius:10px; padding:10px 14px; margin-bottom:12px; }
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:12px}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.card .k{font-size:12px;color:var(--soft)}.card .v{font-size:20px;font-weight:800}
+#login{ position:fixed; inset:0; background:rgba(22,33,46,.55); display:none; align-items:center; justify-content:center; z-index:10; }
+#login .box{ background:#fff; border-radius:16px; padding:22px; width:min(360px,92vw); display:flex; flex-direction:column; gap:10px; }
+#login input{ border:1px solid var(--line); border-radius:8px; padding:10px; font:inherit; } #login button{ background:var(--acc); color:#fff; border:none; border-radius:8px; padding:11px; font-weight:800; cursor:pointer; }
+</style></head>
+<body>
+<div id="login"><div class="box"><b style="font-size:17px">단골방 관리</b><div style="font-size:13px;color:var(--soft)">가림 관리자 계정으로 로그인해 주세요(관리자 화면과 같은 계정).</div>
+  <input id="lEmail" type="email" placeholder="관리자 이메일" autocomplete="username">
+  <input id="lPw" type="password" placeholder="비밀번호" autocomplete="current-password">
+  <button type="button" id="lGo">로그인</button><div class="err" id="loginErr"></div></div></div>
+<header><h1>🏠 단골방 신고 · 정지</h1><span class="who" id="who"></span><button type="button" id="reload">새로 고침</button><button type="button" id="logout">로그아웃</button></header>
+<main>
+<div class="err" id="err"></div>
+<div class="cards" id="cards"></div>
+<div class="bar" id="vbar"><button type="button" class="on" data-v="open">🚩 처리할 신고</button><button type="button" data-v="done">처리한 신고(90일)</button><button type="button" data-v="rooms">방 목록</button><button type="button" data-v="banned">이용 정지된 사람</button>
+<input id="q" placeholder="가게 이름 · 소재지 · 닉네임 찾기"><span class="small" id="cnt"></span></div>
+<div class="tbl"><table><thead id="th"></thead><tbody id="tb"><tr><td>불러오는 중…</td></tr></tbody></table></div>
+<p class="small">· 앱 심사 기준: 신고는 <b>24시간 안에</b> 살펴보고 처리합니다. 처리하면 같은 대상의 다른 신고도 함께 「처리함」이 됩니다.<br>
+· <b>글 가리기</b>: 그 글(또는 쪽지)이 모두에게 「가려진 글」로 보입니다. <b>이용 정지</b>: 그 사람은 정한 날까지 단골방 전체에서 글 · 주문 · 쪽지 · 방 들어가기 · 방 만들기가 막히고, 신고된 글도 가려집니다.<br>
+· <b>방에서 내보내기</b>: 그 방에만 다시 못 들어옵니다(사장님은 내보낼 수 없음). <b>방 멈춤</b>: 그 방이 읽기만 되고 「운영팀이 멈춘 방」으로 보입니다. 가짜 사장님 신고는 사업자등록증을 받아 확인한 뒤 처리하세요.<br>
+· 방 대화는 개인정보라 이 화면에는 신고된 글 한 줄만 보입니다.</p>
+</main>
+<script>
+let D = null, V = 'open';
+const TG = { msg: '방 글', dm: '쪽지', user: '사람', nick: '닉네임', photo: '사진', owner: '가짜 사장님', shop: '가게 정보' };
+const ST = { live: '운영', trial: '무료 기간', locked: '기간 끝', wait_pay: '결제 기다림', closed: '폐업', blocked: '멈춤' };
+const AC = { hide: '글 가림', unhide: '가림 풂', ban: '이용 정지', kick: '내보냄', block_room: '방 멈춤', none: '문제없음' };
+const PL = { basic: '기본형', plus: '실용형', premium: '프리미엄형' };
+const el = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const kst = (t) => { if (!t) return ''; const v = new Date(t).getTime(); if (!isFinite(v) || v > 2e14) return '영구'; return new Date(v + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); };
+const day = (t) => kst(t).slice(0, 10);
+function alertBox(t){ el('err').textContent = t; el('err').style.display = t ? 'block' : 'none'; }
+async function load(){
+  alertBox('');
+  const r = await sb.rpc('admin_dgb_report', { p_show: V === 'done' ? 'done' : 'open' });
+  if (r.error) { alertBox(/not_admin/.test(r.error.message) ? '관리자 권한이 없는 계정입니다.' : /admin_dgb|function/.test(r.error.message) ? '서버에 단골방 관리 함수가 아직 없습니다. 43_dangolbang_forget_admin.sql 을 가림 서버에서 Run 해 주세요.' : r.error.message); return; }
+  D = r.data; const t = D.totals;
+  el('cards').innerHTML = [['전체 방', t.rooms + '개'], ['열린 방', t.live + '개'], ['사장님 있는 방', t.owners + '개'], ['7일 새 방', t.new7 + '개'], ['참여한 사람', t.people + '명'], ['7일 글', t.msgs7 + '개'],
+    ['처리할 신고', t.reports + '건'], ['멈춘 방', t.blocked + '개'], ['이용 정지', t.banned + '명'], ['결제', t.passes + '건']]
+    .map((c) => '<div class="card"><div class="k">' + c[0] + '</div><div class="v">' + c[1] + '</div></div>').join('');
+  paint();
+  try { if (parent !== window) parent.postMessage({ type: 'weave_dgb', reports: t.reports }, 'https://aliascall.com'); } catch (x) {}
+}
+function hit(s){ const q = el('q').value.trim().toLowerCase(); return !q || String(s).toLowerCase().includes(q); }
+function paint(){
+  if (!D) return;
+  let rows = [], head = '';
+  if (V === 'open' || V === 'done') {
+    head = '<tr><th>들어온 때</th><th>가게 방</th><th>무엇을</th><th>신고된 내용</th><th>대상</th><th>' + (V === 'open' ? '처리' : '처리한 일') + '</th></tr>';
+    rows = (D.reports || []).filter((p) => hit((p.shop || '') + ' ' + (p.area || '') + ' ' + (p.who || '') + ' ' + (p.reporter || ''))).map((p) =>
+      '<tr><td>' + kst(p.at) + '<br><span class="small">신고한 분: ' + esc(p.reporter || '(방 밖)') + '</span></td>' +
+      '<td><b>' + esc(p.shop || '—') + '</b><br><span class="small">' + esc(p.area || '') + '</span> ' + (p.room_state ? '<span class="tag t-' + p.room_state + '">' + (ST[p.room_state] || p.room_state) + '</span>' : '') + '</td>' +
+      '<td><span class="rep">' + (TG[p.target] || esc(p.target)) + '</span><br><span class="small">' + esc(p.reason || '사유 없음') + '</span></td>' +
+      '<td>' + (p.body != null ? '<div class="q">' + esc(p.body) + '</div>' + (p.hidden ? '<span class="small">지금 가려져 있음</span>' : '') : '<span class="small">—</span>') + '</td>' +
+      '<td>' + (p.who ? esc(p.who) : '<span class="small">—</span>') + (p.who_reports > 1 ? '<br><span class="rep">이 사람 신고 ' + p.who_reports + '건</span>' : '') + (p.who_banned ? '<br><span class="tag t-blocked">' + (day(p.who_banned) === '영구' ? '영구 정지' : '정지 ~' + day(p.who_banned)) + '</span>' : '') + '</td>' +
+      '<td>' + (V === 'open' ? acts(p) : '<b>' + (AC[p.action] || esc(p.action || '')) + '</b><br><span class="small">' + kst(p.handled_at) + '</span>' + (p.action === 'hide' && (p.target === 'msg' || p.target === 'dm') ? '<br><button data-r="' + p.id + '" data-a="unhide">가림 풀기</button>' : '')) + '</td></tr>');
+    if (!rows.length) rows = ['<tr><td colspan="6" class="small">' + (V === 'open' ? '처리할 신고가 없습니다. 👍' : '없습니다.') + '</td></tr>'];
+  } else if (V === 'rooms') {
+    head = '<tr><th>가게 방</th><th>상태</th><th>이용권</th><th>인원 · 글</th><th>신고</th><th>할 일</th></tr>';
+    rows = (D.rooms || []).filter((d) => hit(d.shop + ' ' + d.area + ' ' + d.category)).map((d) =>
+      '<tr><td><b>' + esc(d.shop) + '</b> <span class="small">' + esc(d.category) + '</span><br><span class="small">' + esc(d.area) + ' · ' + day(d.created) + ' 개설 · ' + (d.mode === 'approval' ? '승인 후 입장' : '열린방') + '</span></td>' +
+      '<td><span class="tag t-' + d.state + '">' + (ST[d.state] || d.state) + '</span><br><span class="small">' + (d.has_owner ? '사장님 있음' : '사장님 없음') + '</span></td>' +
+      '<td>' + (d.plan_until ? (PL[d.plan] || '기본형') + ' ~' + day(d.plan_until) : d.trial_until ? '무료 ~' + day(d.trial_until) : '—') + '</td>' +
+      '<td>' + d.people + '명 · ' + d.msgs + '개<br><span class="small">마지막 ' + day(d.last) + '</span></td>' +
+      '<td>' + (d.reports ? '<span class="rep">' + d.reports + '건</span>' : '<span class="small">없음</span>') + '</td>' +
+      '<td>' + (d.blocked ? '<button data-room="' + d.id + '" data-b="0">다시 열기</button>' : '<button class="red" data-room="' + d.id + '" data-b="1">⛔ 방 멈춤</button>') + '</td></tr>');
+    if (!rows.length) rows = ['<tr><td colspan="6" class="small">없습니다.</td></tr>'];
+  } else {
+    head = '<tr><th>닉네임(방마다)</th><th>정지 끝</th><th>사유</th><th>할 일</th></tr>';
+    rows = (D.banned || []).filter((b) => hit(b.nicks || '')).map((b) =>
+      '<tr><td>' + esc(b.nicks || '(방 없음)') + '</td><td>' + (/^infinity/i.test(b.until) || new Date(b.until).getFullYear() > 9000 ? '영구' : kst(b.until)) + '</td><td>' + esc(b.note || '') + '</td>' +
+      '<td><button data-unban="' + esc(b.user) + '">정지 풀기</button></td></tr>');
+    if (!rows.length) rows = ['<tr><td colspan="4" class="small">정지된 사람이 없습니다.</td></tr>'];
+  }
+  el('th').innerHTML = head; el('tb').innerHTML = rows.join('');
+  el('cnt').textContent = (V === 'rooms' ? (D.rooms || []).length : V === 'banned' ? (D.banned || []).length : (D.reports || []).length) + '건';
+}
+function acts(p){
+  const isMsg = p.target === 'msg' || p.target === 'dm', hasUser = !!p.who, hasRoom = !!p.room;
+  return (isMsg ? '<button data-r="' + p.id + '" data-a="hide">글 가리기</button><br>' : '') +
+    (hasUser ? '<button class="red" data-r="' + p.id + '" data-a="ban" data-d="7">7일 정지</button> <button class="red" data-r="' + p.id + '" data-a="ban" data-d="30">30일</button> <button class="red" data-r="' + p.id + '" data-a="ban" data-d="0">영구</button><br>' : '') +
+    (hasUser && hasRoom && p.target !== 'owner' ? '<button data-r="' + p.id + '" data-a="kick">이 방에서 내보내기</button><br>' : '') +
+    (hasRoom && !p.room_blocked ? '<button class="red" data-r="' + p.id + '" data-a="block_room">⛔ 방 멈춤</button><br>' : '') +
+    '<button data-r="' + p.id + '" data-a="none">문제없음 · 처리함</button>';
+}
+const ERRS = { is_owner: '사장님은 방에서 내보낼 수 없습니다. 가짜 사장님이면 사업자등록증 확인 뒤 방 멈춤 또는 이용 정지를 쓰세요.', no_user: '대상 사람을 찾지 못했습니다(이미 탈퇴했을 수 있음).', not_msg: '글 · 쪽지 신고에만 쓸 수 있습니다.', not_found: '신고를 찾지 못했습니다.' };
+el('tb').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ask = b.dataset.room ? (b.dataset.b === '1' ? '이 방을 멈출까요? 단골들에게 「운영팀이 멈춘 방」으로 보입니다.' : '이 방을 다시 열까요?') :
+    b.dataset.unban ? '이 사람의 이용 정지를 풀까요?' :
+    b.dataset.a === 'ban' ? (b.dataset.d === '0' ? '영구 이용 정지할까요?' : b.dataset.d + '일 이용 정지할까요?') :
+    b.dataset.a === 'block_room' ? '이 방을 멈출까요?' : b.dataset.a === 'kick' ? '이 사람을 이 방에서 내보낼까요?' : null;
+  if (ask && !b.dataset.sure) { b.dataset.sure = '1'; const t = b.textContent; b.textContent = '한 번 더 눌러 확인'; b.title = ask; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = t; } }, 4000); return; }
+  b.disabled = true; let r;
+  if (b.dataset.room) r = await sb.rpc('admin_dgb_room', { p_room: b.dataset.room, p_blocked: b.dataset.b === '1' });
+  else if (b.dataset.unban) r = await sb.rpc('admin_dgb_unban', { p_user: b.dataset.unban });
+  else r = await sb.rpc('admin_dgb_act', { p_report: Number(b.dataset.r), p_action: b.dataset.a, p_days: b.dataset.d != null ? Number(b.dataset.d) : 7, p_note: null });
+  if (r.error) { b.disabled = false; return alertBox(r.error.message); }
+  if (r.data && r.data.ok === false) { b.disabled = false; return alertBox(ERRS[r.data.error] || r.data.error); }
+  load();
+});
+document.querySelectorAll('#vbar [data-v]').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('#vbar [data-v]').forEach((x) => x.classList.toggle('on', x === b));
+  const was = V; V = b.dataset.v; if ((was === 'done') !== (V === 'done')) load(); else paint();
+});
+el('q').oninput = paint; el('reload').onclick = load;
+
+const FN_URL = "https://qmwaraittiurkynszjts.supabase.co", ANON_KEY = () => "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y";
+const sb = window.supabase.createClient(FN_URL, ANON_KEY(), { auth: { storageKey: 'aliascall-admin-auth' } });
+async function START(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { el('login').style.display = 'flex'; return; }
+  const { data: ok, error } = await sb.rpc('is_global_admin');
+  if (error || ok !== true) { await sb.auth.signOut(); el('login').style.display = 'flex'; el('loginErr').textContent = '관리자 권한이 없는 계정입니다.'; el('loginErr').style.display = 'block'; return; }
+  el('login').style.display = 'none'; el('who').textContent = session.user.email || ''; load();
+}
+el('lGo').addEventListener('click', async () => {
+  el('loginErr').style.display = 'none';
+  const { error } = await sb.auth.signInWithPassword({ email: el('lEmail').value.trim(), password: el('lPw').value });
+  if (error) { el('loginErr').textContent = '로그인 실패: ' + error.message; el('loginErr').style.display = 'block'; return; }
+  START();
+});
+el('lPw').addEventListener('keydown', (e) => { if (e.key === 'Enter') el('lGo').click(); });
+el('logout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+START();
+</script>
+</body>
+</html>
