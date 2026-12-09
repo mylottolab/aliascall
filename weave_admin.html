@@ -8,7 +8,7 @@
 <!--
  🔴 2026-11-09 신설 — 위브앱솔루션 앱 통합 관리 화면
  🧭 2026-12-06 새로 정리 — 14개 앱을 한 화면에서
-   · 위 줄 = 「하는 일」(한눈에 · 매출 · 통계 · 가입자 · 문의 · 신고 · 대리점)  +  「📱 앱별 관리」
+   · 위 줄 = 「하는 일」(한눈에 · 매출 · 통계 · 가입자 · 문의 · 신고 · 대리점 · 보안 영업)  +  「📱 앱별 관리」
    · 앱별 관리 = 서버별로 묶은 14개 앱 → 앱을 고르면 그 앱의 관리 화면들
    · 「한눈에」 = 14개 앱 표(서버 · 사이트 · 패키지 · 스토어 상태 · 관리 화면 바로가기) + 알림 숫자 + 매일 볼 곳
    각 탭은 이미 있는 관리자 화면을 그대로 안에 띄웁니다(새 서버 권한 없음).
@@ -193,6 +193,7 @@ td a:hover{text-decoration:underline}
       { id:'sf_dt', name:'단톡 · 야자 · BOSS 방 신고', url: AC + 'aliascall_admin_dantok.html?k=' },
       { id:'sf_dg', name:'단골창구 가게 신고', url: AC + 'aliascall_admin_dangol.html' } ]},
     { id:'partner', name:'💼 대리점', c:'#c0532e', subs:[ { id:'pt_admin', name:'대리점 심사 · 정산', url: AC + 'aliascall_admin_partners.html' } ]},
+    { id:'sec', name:'🔐 보안 영업', c:'#1F8A70', subs:[ { id:'sec_leads', name:'랜섬119 — 진단 신청 · 긴급 신고', url: AC + 'aliascall_admin_security.html' } ]},
     { id:'apps', name:'📱 앱별 관리', c:'var(--acc)', apps:true }
   ];
   var $ = function(id){ return document.getElementById(id); };
@@ -242,7 +243,7 @@ td a:hover{text-decoration:underline}
       '<h2>📱 14개 앱 <small>스토어 상태는 눌러서 바꿀 수 있어요 (이 브라우저에 저장)</small></h2>' +
       '<div class="legend">' + STO.map(function(k){ return '<span class="st" data-v="' + k + '" style="cursor:default">' + STL[k] + '</span>'; }).join('') + '</div>' +
       groups +
-      '<div class="note">위 줄은 <b>하는 일</b>(매출 · 통계 · 가입자 · 고객문의 · 신고 · 대리점), 오른쪽 끝 <b>📱 앱별 관리</b>는 앱마다 관리 화면입니다. 한 번 연 화면은 다른 탭으로 옮겨도 그대로 남아 있습니다.<br>' +
+      '<div class="note">위 줄은 <b>하는 일</b>(매출 · 통계 · 가입자 · 고객문의 · 신고 · 대리점 · 보안 영업), 오른쪽 끝 <b>📱 앱별 관리</b>는 앱마다 관리 화면입니다. 한 번 연 화면은 다른 탭으로 옮겨도 그대로 남아 있습니다.<br>' +
       '로그인은 <b>서버마다 한 번</b>이면 됩니다 — 부름 서버(폰플러스원 · 와파 · 부름 · 누름 · 바로너), 가림 서버(가림콜 · 단톡방 · 야자타임 · BOSS · 단골창구 · 대리점, 바로카는 baroka.kr 에서 한 번 더), 알림로또 서버(알림로또 · 한국전통운세 · 관리자 키), PaperLotto.<br>' +
       '매출 센터는 로또를 뺀 12개 앱 합계와 로또 두 앱 합계를 따로 보여 줍니다. 알림로또 서버는 잠들어 있으면 처음 열 때 30초~1분 걸릴 수 있습니다.</div>' +
       '<h2>🌐 매일 볼 곳 <small>밖의 사이트 · 새 창</small></h2><div class="grid">' +
