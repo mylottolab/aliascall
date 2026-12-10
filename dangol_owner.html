@@ -66,7 +66,7 @@ textarea{ min-height:80px; resize:vertical; }
 .toast{ position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); background:#12302E; color:#fff; padding:11px 16px; border-radius:12px; font-size:15px; max-width:calc(100% - 32px); opacity:0; transition:.25s; pointer-events:none; z-index:9; }
 .toast.on{ opacity:1; }
 </style>
-<style>/* 2026-12-11 요금제마다 주는 양 */.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.spec span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 6px;font-size:12px;color:var(--sub);text-align:center;display:flex;flex-direction:column;gap:2px}.spec b{font-size:15px;color:var(--ink)}</style>
+<style>/* 2026-12-11 요금제마다 주는 양 */.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.spec span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 6px;font-size:12px;color:var(--sub);text-align:center;display:flex;flex-direction:column;gap:2px}.spec b{font-size:15px;color:var(--ink)}.specnote{font-size:12px!important;color:var(--sub);margin:0 0 8px}</style>
 </head>
 <body>
 <div class="w" id="app"><p>불러오는 중…</p></div>
@@ -213,7 +213,7 @@ function addonSheet(d){
   box.innerHTML = '<b class="h">➕ 추가 구입 <span style="font-size:13px;font-weight:700;color:var(--sub)">여러 번 살 수 있어요</span></b>' +
     Object.keys(ADDONS).map(function(k){ var A = ADDONS[k];
       return '<div class="pl"><div><b>' + A.n + '</b> <span style="float:right;font-weight:800">' + A.p + '</span></div><p>' + A.f + '</p><button class="btn c" type="button" data-add="' + k + '">' + A.n.replace(/^\S+ /, '') + ' · ' + A.p + '</button></div>'; }).join('') +
-    '<p style="font-size:13px">한 달 기본: ' + (d.plan === 'premium' ? '음성 600분 · 영상 100분 · 보관 6GB' : d.plan === 'plus' ? '음성 600분 · 영상 50분 · 보관 3GB' : '음성 60분 · 영상 10분 · 보관 1GB') + '. 통화 분은 매달 1일에 새로 시작해요(남은 분은 넘어가지 않아요).</p>';
+    '<p style="font-size:13px">한 달 기본: ' + (d.plan === 'premium' ? '음성 600분 · 영상 100분 · 보관 6GB' : d.plan === 'plus' ? '음성 600분 · 영상 50분 · 보관 3GB' : '음성 60분 · 영상 10분 · 보관 1GB') + '. 통화 분은 매달 1일에 새로 시작해요(남은 분은 넘어가지 않아요).</p><p class="specnote">💾 보관 = 손님과 주고받는 사진 · 동영상을 담아 두는 공간 (1GB ≈ 사진 3,000장 · 30초 동영상 100개)</p>';
   box.querySelectorAll('[data-add]').forEach(function(b){ b.onclick = function(){ payYear(d, b, null, b.dataset.add); }; });
 }
 function skuOf(plan){ var b = DGHOST ? 'dangol' : 'garim_dangol'; return plan === 'basic' ? b + '_1y' : b + '_' + plan + '_1y'; }
@@ -236,6 +236,7 @@ async function planSheet(d){
         '<p>' + P.f.replace(/\(한 달[^)]*\)/, '') + '</p>' + spec(P) + (line ? '<p class="q">' + esc(line) + '</p>' : '') +
         '<button class="btn' + (k === cur ? '' : ' c') + '" type="button" data-buy="' + k + '">' + (d.live && k === cur ? '1년 연장' : (d.live && PLANS[k] && q.upgrade ? P.n + '으로 올리기' : P.n + ' 1년')) + ' · ' + P.p + '</button></div>';
     }).join('') +
+    '<p class="specnote">💾 보관 = 손님과 주고받는 사진 · 동영상을 담아 두는 공간 (1GB ≈ 사진 3,000장 · 30초 동영상 100개)</p>' +
     '<p style="font-size:13px">사진 · 동영상과 통화는 문의한 손님과 사장님만 볼 수 있어요. 통화는 인터넷으로 연결돼 서로 전화번호가 보이지 않아요.</p>';
   box.querySelectorAll('[data-buy]').forEach(function(b){ b.onclick = function(){ payYear(d, b, b.dataset.buy); }; });
 }
