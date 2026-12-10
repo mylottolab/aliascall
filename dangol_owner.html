@@ -316,7 +316,7 @@ function main(){
       (d.away ? '<p>🌙 지금은 영업시간 밖이라 손님에게 자동 안내가 나가요.</p>' : '') +
       '<button class="btn ' + (d.busy ? 'c' : 'g') + '" id="busy" type="button">' + (d.busy ? '🔕 지금 바쁨 — 켜짐 (누르면 끔)' : '🔔 지금 바쁨 켜기 — 손님에게 자동 안내') + '</button></div>' +
     (d.address ? '' : '<div class="card" style="background:var(--warnbg);border-color:transparent"><p style="color:var(--warn)">📍 <b>가게 주소를 넣어 주세요.</b> 손님이 내비로 찾아오고, 같은 이름의 가게와 구분돼요. 「🛠 가게 꾸미기」에서 넣을 수 있어요.</p></div>') +
-    '<div class="tabs"><button type="button" data-tab="inbox"' + (TAB === 'inbox' ? ' class="on"' : '') + '>💬 문의' + (d.unread ? ' <span class="dot">' + d.unread + '</span>' : '') + '</button><button type="button" data-tab="gal"' + (TAB === 'gal' ? ' class="on"' : '') + '>📸 갤러리</button><button type="button" data-tab="set"' + (TAB === 'set' ? ' class="on"' : '') + '>🛠 가게 꾸미기</button></div>' +
+    '<div class="tabs"><button type="button" data-tab="inbox"' + (TAB === 'inbox' ? ' class="on"' : '') + '>💬 문의' + (d.unread ? ' <span class="dot">' + d.unread + '</span>' : '') + '</button><button type="button" data-tab="spec"' + (TAB === 'spec' ? ' class="on"' : '') + '>🏷 특가</button><button type="button" data-tab="gal"' + (TAB === 'gal' ? ' class="on"' : '') + '>📸 갤러리</button><button type="button" data-tab="set"' + (TAB === 'set' ? ' class="on"' : '') + '>🛠 가게 꾸미기</button></div>' +
     '<div id="pane"></div>' + acctFoot();
   A.innerHTML = h;
   wireOut();
@@ -332,7 +332,7 @@ function main(){
     try { var r = await rpc('dg_set_busy', { p_desk: d.id, p_busy: !d.busy }); if (!r.ok) throw r; d.busy = r.busy; toast(d.busy ? '「지금 바쁨」을 켰어요. 손님이 물으면 자동으로 안내해요.' : '「지금 바쁨」을 껐어요.'); main(); }
     catch (e) { toast(em(e)); this.disabled = false; } };
   A.querySelectorAll('[data-tab]').forEach(function(b){ b.onclick = function(){ TAB = b.dataset.tab; main(); }; });
-  if (TAB === 'set') settings(); else if (TAB === 'gal') gallery(); else inbox();
+  if (TAB === 'set') settings(); else if (TAB === 'gal') gallery(); else if (TAB === 'spec') specials(); else inbox();
 }
 
 /* ── 손님 문의 ─────────────────────────────────────────── */
@@ -473,6 +473,67 @@ async function reply(t, close){
     try { var ss = (await sb.auth.getSession()).data.session; if (ss) fetch(URL0 + '/functions/v1/dangol-notify', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY0, Authorization: 'Bearer ' + ss.access_token }, body: JSON.stringify({ reply: t.id }) }).catch(function(){}); } catch (x) {}
     THS = await rpc('dg_owner_threads', { p_desk: DK.id }); if (close) CUR = null; paintInbox(true); }
   catch (e) { toast(em(e)); $('send').disabled = $('sendx').disabled = false; }
+}
+
+/* ── 🏷 특가 · 오늘의 요리 (2026-12-11 · 49_dangol_specials.sql) ─────────────
+   사장님이 특가 상품이나 오늘의 요리를 사진과 함께 짧게 올리면, 손님 화면 맨 위 줄에 꼬리표로 매달려요. 한 번에 5개까지. */
+var SP = [], SPED = null;
+function spWon(n){ return n ? Number(n).toLocaleString('ko-KR') + '원' : ''; }
+function kstToday(){ return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+async function specials(){
+  if (poll) clearInterval(poll);
+  try { var r = await rpc('dg_owner_specials', { p_desk: DK.id }); if (!r.ok) throw r; SP = r.list; } catch (e) { $('pane').innerHTML = '<div class="card"><b class="h">' + esc(em(e)) + '</b></div>'; return; }
+  paintSpec();
+}
+function paintSpec(){
+  var p = $('pane'); if (!p) return;
+  var live = SP.filter(function(x){ return x.live; }), old = SP.filter(function(x){ return !x.live; }), x = SPED === 'new' ? { kind: 'deal' } : SP.filter(function(z){ return z.id === SPED; })[0];
+  function row(z){ return '<button type="button" class="li" data-sp="' + z.id + '" style="display:flex;flex-wrap:nowrap;align-items:center;background:none;border:0;border-top:1px solid var(--line);width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer">' +
+    (z.p ? '<img alt="" src="' + esc(photoUrl(z.p)) + '" style="width:48px;height:48px;border-radius:24px;object-fit:cover">' : '<b style="width:48px;height:48px;border-radius:24px;background:#FDE7D2;color:#9A3412;display:flex;align-items:center;justify-content:center">' + (z.kind === 'today' ? '🍲' : '🏷') + '</b>') +
+    '<span>' + (z.kind === 'today' ? '🍲 ' : '🏷 ') + esc(z.title) + (z.deal || z.list ? ' · ' + spWon(z.deal || z.list) : '') + '</span><i>' + (z.until ? esc(z.until.slice(5)) + '까지' : '계속') + '</i></button>'; }
+  p.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b class="h">🏷 특가 · 오늘의 요리</b><span style="font-size:13.5px;color:var(--sub);font-weight:800">' + live.length + ' / 5</span></div>' +
+    '<p>특가 상품이나 오늘의 요리를 사진과 함께 짧게 올리면, <b>손님 화면 맨 위에 꼬리표처럼 매달려</b> 보여요. 끝나는 날이 지나면 저절로 내려가요(오늘의 요리는 기본 오늘까지).</p>' +
+    '<button class="btn c" id="spAdd" type="button"' + (live.length >= 5 ? ' disabled' : '') + '>＋ 새로 올리기' + (live.length >= 5 ? ' (5개까지 · 하나를 내려 주세요)' : '') + '</button>' +
+    (live.length ? '<div>' + live.map(row).join('') + '</div>' : '<p>아직 걸린 것이 없어요. 오늘의 요리부터 한 장 올려 보세요!</p>') +
+    (old.length ? '<details style="margin-top:4px"><summary style="font-size:14px">끝난 것 ' + old.length + '개 (눌러서 다시 걸기)</summary><div style="padding:0 12px 8px">' + old.map(row).join('') + '</div></details>' : '') + '</div>' +
+    (x ? '<div class="card" id="spEdit"><b class="h">' + (SPED === 'new' ? '새로 올리기' : '고치기') + '</b>' +
+      '<div class="tabs"><button type="button" data-k="today" class="' + (x.kind === 'today' ? 'on' : '') + '">🍲 오늘의 요리</button><button type="button" data-k="deal" class="' + (x.kind !== 'today' ? 'on' : '') + '">🏷 특가 상품</button></div>' +
+      '<label>이름 (30자)</label><input id="spT" maxlength="30" placeholder="예) 차돌 된장찌개 · 겨울 니트 2+1">' +
+      '<label>한 줄 설명 (선택 · 200자)</label><textarea id="spD" maxlength="200" placeholder="예) 오늘 들어온 차돌로 끓였어요. 점심 11시 반부터"></textarea>' +
+      '<div class="row"><div style="flex:1"><label>원래 값 (선택)</label><input id="spL" inputmode="numeric" placeholder="예) 12000"></div><div style="flex:1"><label>특가 · 오늘 값 (선택)</label><input id="spP" inputmode="numeric" placeholder="예) 9900"></div></div>' +
+      '<label>끝나는 날 (선택 · 비우면 특가는 계속, 오늘의 요리는 오늘까지)</label><input id="spU" type="date" min="' + kstToday() + '">' +
+      '<label>사진 (선택)</label>' + (x.p ? '<img alt="" src="' + esc(photoUrl(x.p)) + '" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:var(--tint)">' : '') + '<input id="spF" type="file" accept="image/*">' +
+      '<p style="font-size:13px">값은 손님이 가게에서 직접 내요. 단골창구에서는 돈을 받지 않아요.</p>' +
+      '<div class="row"><button class="btn" id="spSave" type="button">' + (SPED === 'new' ? '손님 화면에 걸기' : '저장') + '</button>' + (SPED === 'new' ? '' : '<button class="btn g" id="spDel" type="button">내리기</button>') + '</div>' +
+      '<button class="btn g" id="spClose" type="button" style="font-size:14px">닫기</button></div>' : '');
+  $('spAdd').onclick = function(){ SPED = 'new'; paintSpec(); var e = $('spEdit'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  p.querySelectorAll('[data-sp]').forEach(function(b){ b.onclick = function(){ SPED = +b.dataset.sp; paintSpec(); var e = $('spEdit'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  if (!x) return;
+  var kind = x.kind === 'today' ? 'today' : 'deal';
+  $('spT').value = x.title || ''; $('spD').value = x.descr || ''; $('spL').value = x.list || ''; $('spP').value = x.deal || ''; $('spU').value = x.live && x.until ? x.until : '';
+  p.querySelectorAll('[data-k]').forEach(function(b){ b.onclick = function(){ kind = b.dataset.k; p.querySelectorAll('[data-k]').forEach(function(z){ z.classList.toggle('on', z === b); }); }; });
+  $('spClose').onclick = function(){ SPED = null; paintSpec(); };
+  $('spSave').onclick = async function(){
+    var b = this; if (!$('spT').value.trim()) return toast('이름을 적어 주세요.');
+    b.disabled = true; b.textContent = '올리는 중…';
+    try {
+      var path = null, f = $('spF').files && $('spF').files[0];
+      if (f) {
+        var img = await new Promise(function(res, rej){ var im = new Image(); im.onload = function(){ res(im); }; im.onerror = rej; im.src = URL.createObjectURL(f); });
+        var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        var blob = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.85); });
+        path = ME.id + '/s-' + DK.id.slice(0, 8) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6) + '.jpg';
+        var up = await sb.storage.from('dangol').upload(path, blob, { contentType: 'image/jpeg' }); if (up.error) throw up.error;
+      }
+      var r = await rpc('dg_special_save', { p_desk: DK.id, p: { id: SPED === 'new' ? null : x.id, kind: kind, title: $('spT').value, descr: $('spD').value, list: $('spL').value, deal: $('spP').value, until: $('spU').value, path: path } });
+      if (!r.ok) throw r;
+      toast('손님 화면 맨 위에 걸었어요. 🏷'); SPED = null; specials();
+    } catch (e) { b.disabled = false; b.textContent = '다시 저장'; toast(e && e.error === 'special_full' ? '한 번에 5개까지예요. 하나를 내린 뒤 올려 주세요.' : e && e.error === 'until' ? '끝나는 날은 오늘부터 90일 안으로 골라 주세요.' : e && e.error === 'plan' ? '요금제 기간이 끝나 올릴 수 없어요. 「💳 요금제 · 연장」을 눌러 주세요.' : em(e)); }
+  };
+  var del = $('spDel'); if (del) del.onclick = async function(){ var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 내려요'; return; }
+    b.disabled = true; try { var r = await rpc('dg_special_del', { p_id: x.id }); if (!r.ok) throw r; if (r.path) sb.storage.from('dangol').remove([r.path]).catch(function(){});
+      SPED = null; toast('내렸어요.'); specials(); } catch (e) { toast(em(e)); b.disabled = false; } };
 }
 
 /* ── 📸 우리 가게 갤러리 (2026-11-17 · 23_dangol_gallery.sql) ─────────────
