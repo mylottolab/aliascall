@@ -66,6 +66,7 @@ textarea{ min-height:80px; resize:vertical; }
 .toast{ position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); background:#12302E; color:#fff; padding:11px 16px; border-radius:12px; font-size:15px; max-width:calc(100% - 32px); opacity:0; transition:.25s; pointer-events:none; z-index:9; }
 .toast.on{ opacity:1; }
 </style>
+<style>/* 2026-12-11 요금제마다 주는 양 */.spec{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.spec span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 6px;font-size:12px;color:var(--sub);text-align:center;display:flex;flex-direction:column;gap:2px}.spec b{font-size:15px;color:var(--ink)}</style>
 </head>
 <body>
 <div class="w" id="app"><p>불러오는 중…</p></div>
@@ -159,7 +160,7 @@ function openForm(){
     addrBlock('fa', '', '') +
     '<label>한 줄 소개</label><textarea id="fi" maxlength="400" placeholder="예) 동네 30년 칼국수 집입니다. 직접 반죽한 면을 씁니다."></textarea>' +
     '<div class="row"><div><label>영업시간</label><input id="fh" maxlength="80" placeholder="예) 11:00~21:00 (월 휴무)"></div><div><label>지역</label><input id="fr" maxlength="40" placeholder="예) 수원 권선구"></div></div>' +
-    '<p>💳 <b>개설료 1년 9,900원</b> — 지금 열면 <b>7일 무료</b>로 먼저 써 보실 수 있어요.</p>' +
+    '<p>💳 <b>개설료 1년 9,900원</b> — 지금 열면 <b>7일 무료</b>로 먼저 써 보실 수 있어요. <span style="font-size:13px;font-weight:600">(기본형 · 한 달 음성 60분 · 영상 10분 · 보관 1GB / 실용형 · 프리미엄형은 더 넉넉하게)</span></p>' +
     '<button class="btn c" id="fgo" type="button">단골창구 열기 (7일 무료)</button></div>' + acctFoot();
   wireOut();
   addrWire('fa', 'fr');
@@ -182,10 +183,12 @@ var SKU = DGHOST ? 'dangol_1y' : 'garim_dangol_1y', PAYK = 'dg_pay_desk';   // �
 /* 💳 2026-11-17 요금제 3단계 (22_dangol_plans.sql) — 기본형 9,900 · 실용형 19,800 · 프리미엄형 33,000 (1년 · 자동 결제 없음)
    중간에 올리면 남은 기간의 값을 새 요금제 날짜로 바꿔 더해 줍니다(서버 dg_grant_plan · 미리 보기 dg_plan_quote). */
 var PLANS = {
-  basic:   { n: '기본형',     p: '9,900원',  f: '글 문의 · 답장 · 공지 · 자동 안내 + 📷 사진 · 🎬 짧은 동영상 + 📞 번호 없는 통화(한 달 음성 60분 · 영상 10분 · 보관 1GB)' },
-  plus:    { n: '실용형',     p: '19,800원', f: '기본형 + 더 넉넉하게(한 달 음성 600분 · 영상 50분 · 보관 3GB)' },
-  premium: { n: '프리미엄형', p: '33,000원', f: '기본형 + 가장 넉넉하게(한 달 음성 600분 · 영상 100분 · 보관 6GB)' }
+  basic:   { n: '기본형',     p: '9,900원',  f: '글 문의 · 답장 · 공지 · 자동 안내 + 📷 사진 · 🎬 짧은 동영상 + 📞 번호 없는 통화(한 달 음성 60분 · 영상 10분 · 보관 1GB)', v: 60, w: 10, g: 1 },
+  plus:    { n: '실용형',     p: '19,800원', f: '기본형 + 더 넉넉하게(한 달 음성 600분 · 영상 50분 · 보관 3GB)', v: 600, w: 50, g: 3 },
+  premium: { n: '프리미엄형', p: '33,000원', f: '기본형 + 가장 넉넉하게(한 달 음성 600분 · 영상 100분 · 보관 6GB)', v: 600, w: 100, g: 6 }
 };
+/* 2026-12-11 상품마다 주는 양을 늘 크게 보여 줌(46_dangol_plans_all.sql 과 같게) */
+function spec(P){ return '<div class="spec"><span>📞 음성 통화<b>월 ' + P.v + '분</b></span><span>🎥 영상 통화<b>월 ' + P.w + '분</b></span><span>💾 사진 · 동영상 보관<b>' + P.g + 'GB</b></span></div>'; }
 /* 2026-11-17 한 달 기본 사용량 · 추가 구입 (22_dangol_plans.sql) */
 var ADDONS = {
   voice300: { n: '📞 음성 통화 +300분', p: '3,300원', f: '이번 달 말까지', sku: 'voice_300' },
@@ -230,7 +233,7 @@ async function planSheet(d){
         else line = '지금 ' + planName(cur) + '이 남아 있어요. 사면 산 값만큼 ' + planName(cur) + ' ' + q.bonus_days + '일이 더해져요 → ' + day(q.until) + '까지';
       }
       return '<div class="pl' + (d.live && k === cur ? ' cur' : '') + '"><div><b>' + P.n + '</b>' + (d.live && k === cur ? '<span class="pbadge">지금</span>' : '') + ' <span style="float:right;font-weight:800">' + P.p + '</span></div>' +
-        '<p>' + P.f + '</p>' + (line ? '<p class="q">' + esc(line) + '</p>' : '') +
+        '<p>' + P.f.replace(/\(한 달[^)]*\)/, '') + '</p>' + spec(P) + (line ? '<p class="q">' + esc(line) + '</p>' : '') +
         '<button class="btn' + (k === cur ? '' : ' c') + '" type="button" data-buy="' + k + '">' + (d.live && k === cur ? '1년 연장' : (d.live && PLANS[k] && q.upgrade ? P.n + '으로 올리기' : P.n + ' 1년')) + ' · ' + P.p + '</button></div>';
     }).join('') +
     '<p style="font-size:13px">사진 · 동영상과 통화는 문의한 손님과 사장님만 볼 수 있어요. 통화는 인터넷으로 연결돼 서로 전화번호가 보이지 않아요.</p>';
