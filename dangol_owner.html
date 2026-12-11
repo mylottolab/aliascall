@@ -299,6 +299,35 @@ function wireOut(){
     location.replace('index.html');
   };
 }
+/* 👥 2026-12-12 단골방 연결 (56_dangol_bang_link.sql) — 1단계: 서로 보여 주기만(할인 · 통합 없음)
+   연결하면 단골창구 손님 화면에 「이 가게 단골방도 있어요」, 단골방에는 「사장님께 1:1 문의(단골창구)」 단추가 생겨요. */
+async function paintBang(d){
+  var box = $('bangCard'); if (!box) return;
+  var st; try { st = await rpc('dg_bang_status', { p_desk: d.id }); } catch (e) { box.hidden = true; return; }
+  if (!st || !st.ok) { box.hidden = true; return; }
+  if (st.linked) {
+    box.innerHTML = '<b class="h" style="font-size:16px">👥 내 단골방 연결 <span class="st live" style="font-size:12px">연결됨</span></b>' +
+      '<p style="color:var(--ink)">「<b>' + esc(st.name) + '</b>」 단골방과 이어져 있어요.</p>' +
+      '<p style="font-size:13.5px">단골창구 손님 화면에 <b>「이 가게 단골방도 있어요」</b>, 단골방에는 <b>「사장님께 1:1 문의」</b> 단추가 보여요.</p>' +
+      '<div class="row"><a class="btn g" href="https://dangolbang.kr/room.html?r=' + st.room + '" target="_blank" rel="noopener">👥 단골방 열기</a><button class="btn g" type="button" id="bangOff">연결 끊기</button></div>';
+    var sure = false; $('bangOff').onclick = async function(){ if (!sure) { sure = true; this.textContent = '한 번 더 누르면 끊어요'; return; }
+      try { await rpc('dg_bang_unlink', { p_desk: d.id }); toast('연결을 끊었어요.'); paintBang(d); } catch (e) { toast(em(e)); } };
+    return;
+  }
+  box.innerHTML = '<b class="h" style="font-size:16px">👥 내 단골방 연결</b>' +
+    '<p style="font-size:14px">단골끼리 이야기하는 <b>단골방</b>도 쓰고 계시면 이어 보세요. 손님들이 두 곳을 서로 오가기 쉬워져요. (요금은 따로예요)</p>' +
+    '<button class="btn g" type="button" id="bangCode">🔢 연결 코드 받기</button><div id="bangShow"></div>' +
+    '<p style="font-size:13px">단골방이 아직 없으면 → <a href="https://dangolbang.kr/new.html" target="_blank" rel="noopener">단골방 만들기</a>에서 「이 가게 사장이에요」로 먼저 만드세요.</p>';
+  $('bangCode').onclick = async function(){
+    try { var r = await rpc('dg_bang_code', { p_desk: d.id }); if (!r.ok) return toast(em(r));
+      $('bangShow').innerHTML = '<div class="card" style="padding:12px;border-style:dashed;gap:6px;text-align:center"><span style="font-size:13px">30분 안에 넣어 주세요</span>' +
+        '<b style="font-size:34px;letter-spacing:8px;font-variant-numeric:tabular-nums">' + r.code + '</b>' +
+        '<p style="font-size:13.5px;text-align:left">① 단골방 앱에서 <b>내 가게 방</b>에 들어가요<br>② 오른쪽 위 <b>⋯ → 방 설정</b><br>③ <b>「💬 단골창구 연결」</b> 칸에 이 숫자를 넣고 「연결」</p>' +
+        '<button class="btn g" type="button" id="bangRe">✅ 넣었어요 (새로고침)</button></div>';
+      $('bangRe').onclick = function(){ paintBang(d); };
+    } catch (e) { toast(em(e)); }
+  };
+}
 function main(){
   var d = DK, live = d.live, link = (DGHOST ? 'https://dangol.org/?c=' : 'https://aliascall.com/dangol.html?c=') + d.code;
   var st = d.status === 'suspended' ? '<span class="st bad">멈춤 — 신고 확인 중</span>' : live ? '<span class="st live">운영 중</span>' : '<span class="st off">쉬는 중 — 기간이 끝났어요</span>';
@@ -315,11 +344,13 @@ function main(){
     '<div class="card" style="gap:8px">' + (d.notice ? '<p style="color:var(--ink)">📢 공지: <b>' + esc(d.notice) + '</b></p>' : '<p>📢 공지가 없어요. 「🛠 가게 꾸미기」에서 한 줄 넣을 수 있어요.</p>') +
       (d.away ? '<p>🌙 지금은 영업시간 밖이라 손님에게 자동 안내가 나가요.</p>' : '') +
       '<button class="btn ' + (d.busy ? 'c' : 'g') + '" id="busy" type="button">' + (d.busy ? '🔕 지금 바쁨 — 켜짐 (누르면 끔)' : '🔔 지금 바쁨 켜기 — 손님에게 자동 안내') + '</button></div>' +
+    '<div class="card" id="bangCard" style="gap:8px"><b class="h" style="font-size:16px">👥 내 단골방 연결</b><p>불러오는 중…</p></div>' +
     (d.address ? '' : '<div class="card" style="background:var(--warnbg);border-color:transparent"><p style="color:var(--warn)">📍 <b>가게 주소를 넣어 주세요.</b> 손님이 내비로 찾아오고, 같은 이름의 가게와 구분돼요. 「🛠 가게 꾸미기」에서 넣을 수 있어요.</p></div>') +
     '<div class="tabs"><button type="button" data-tab="inbox"' + (TAB === 'inbox' ? ' class="on"' : '') + '>💬 문의' + (d.unread ? ' <span class="dot">' + d.unread + '</span>' : '') + '</button><button type="button" data-tab="spec"' + (TAB === 'spec' ? ' class="on"' : '') + '>🏷 특가</button><button type="button" data-tab="gal"' + (TAB === 'gal' ? ' class="on"' : '') + '>📸 갤러리</button><button type="button" data-tab="set"' + (TAB === 'set' ? ' class="on"' : '') + '>🛠 가게 꾸미기</button></div>' +
     '<div id="pane"></div>' + acctFoot();
   A.innerHTML = h;
   wireOut();
+  paintBang(d);
   if ($('pick')) $('pick').onchange = function(){ DK = DESKS.filter(function(x){ return x.id === $('pick').value; })[0]; CUR = null; FAQ = null; main(); };
   $('cp').onclick = function(){ (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ toast('주소를 복사했어요: ' + link); }, function(){ toast(link); }); };
   $('ext').onclick = function(){ planSheet(d); };
