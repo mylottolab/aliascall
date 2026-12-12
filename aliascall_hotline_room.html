@@ -4177,7 +4177,7 @@ on('fcFile', 'change', async (e) => {
 });
 
 on('openAwayBtn', 'click', () => {
-  document.getElementById('moreMenu').classList.remove('show');
+  document.getElementById('moreMenuOverlay').classList.remove('show');   // 🔴 2026-12-12 예전엔 없는 'moreMenu'를 찾다 멈춰 패널이 안 열렸음
   renderAwayPanel();
   document.getElementById('awPanel').classList.add('show');
 });
@@ -4289,7 +4289,7 @@ on('bdSaveBtn', 'click', async () => {
 });
 
 on('openBoardBtn', 'click', () => {
-  document.getElementById('moreMenu').classList.remove('show');
+  document.getElementById('moreMenuOverlay').classList.remove('show');   // 🔴 2026-12-12 예전엔 없는 'moreMenu'를 찾다 멈춰 패널이 안 열렸음
   renderBoardEditor();
   document.getElementById('bdPanel').classList.add('show');
 });
@@ -4345,7 +4345,7 @@ function exRenderWhoChips(){
 }
 
 function openExportPanel(){
-  document.getElementById('moreMenu').classList.remove('show');
+  document.getElementById('moreMenuOverlay').classList.remove('show');   // 🔴 2026-12-12 예전엔 없는 'moreMenu'를 찾다 멈춰 패널이 안 열렸음
   const to = exToday();
   const from = new Date(to.getTime() - 30 * 86400000); // 기본값: 최근 30일
   document.getElementById('exFrom').value = exYmd(from);
