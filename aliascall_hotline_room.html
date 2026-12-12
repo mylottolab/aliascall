@@ -193,6 +193,17 @@ h1,h2,h3{ font-family:'Space Grotesk',sans-serif; margin:0; font-weight:600; }
 .chat-bubble.them{ align-self:flex-start; background:var(--card); border:1px solid var(--line); border-bottom-left-radius:4px; }
 .chat-bubble.photo, .chat-bubble.video, .chat-bubble.document{ padding:4px; background:none !important; border:none !important; }
 .sender-label{ font-size:10.5px; color:var(--ink-soft); margin:2px 4px; align-self:flex-start; }
+/* 🔴 2026-12-12 회선방 얼굴(그림 · 사진) */
+.sender-label{ display:flex; align-items:center; gap:5px; }
+.hl-face{ width:22px; height:22px; border-radius:50%; flex:0 0 22px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; background:#f1ede6; overflow:hidden; }
+.hl-face img{ width:100%; height:100%; object-fit:cover; display:block; }
+.hl-face:empty{ display:none; }
+.fc-grid{ display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin:8px 0; }
+.fc-grid button{ font-size:24px; padding:6px 0; border:1px solid #e5ded2; background:#fff; border-radius:10px; cursor:pointer; }
+.fc-grid button.on{ border-color:#c98a2b; background:#fff6e6; }
+.fc-now{ display:flex; align-items:center; gap:10px; margin:6px 0 2px; }
+.fc-now .hl-face{ width:44px; height:44px; flex-basis:44px; font-size:28px; }
+.fc-warn{ background:#fff4f2; border:1px solid #f0c4bb; border-radius:12px; padding:12px; font-size:13px; line-height:1.55; color:#5a2a20; }
 .chat-photo{ max-width:180px; max-height:230px; border-radius:12px; display:block; cursor:pointer; object-fit:cover; }
 
 /* 2026-08-23 신설: 연속 사진 묶음(타일) — 카톡 방식 */
@@ -403,6 +414,7 @@ h1,h2,h3{ font-family:'Space Grotesk',sans-serif; margin:0; font-weight:600; }
     <!-- 🔴 2026-10-09 — 허락받고 남긴 통화 녹음 · 녹화 -->
     <button type="button" class="more-menu-item" id="openRecBtn">🔴 통화 녹음함</button>
     <!-- 2026-08-24 신설: 신고 -->
+    <button type="button" class="more-menu-item" id="openFaceBtn" data-i18n="menuFace">🙂 내 얼굴</button>
     <button type="button" class="more-menu-item" id="openAwayBtn" data-i18n="menuAway" style="display:none;">🟡 자리비움 설정</button>
     <button type="button" class="more-menu-item" id="openBoardBtn" data-i18n="menuBoard" style="display:none;">📋 안내판 편집</button>
     <button type="button" class="more-menu-item" id="openExportBtn" data-i18n="menuExport">🖨️ 대화 내보내기</button>
@@ -721,6 +733,18 @@ const I18N = {
     menuReport: '🚩 신고하기',
     menuExport: '🖨️ 대화 내보내기',
     menuAway: '🟡 자리비움 설정',
+    menuFace: '🙂 내 얼굴',
+    fcTitle: '🙂 내 얼굴',
+    fcDesc: '이 방에서 내 이름 옆에 보일 얼굴이에요. 이 방 사람들에게만 보여요.',
+    fcPhoto: '📷 사진 쓰기',
+    fcClear: '첫 글자로 (지우기)',
+    fcClose: '닫기',
+    fcSaved: '바꿨어요.',
+    fcWarnTitle: '⚠️ 잠깐만요',
+    fcWarn: '가림콜은 얼굴과 번호를 숨기는 서비스예요.<br>실제 얼굴 사진을 올리면 이 방 사람들이 나를 알아볼 수 있어요. 한 번 본 사진은 다른 사람이 화면을 찍어 둘 수도 있어요.<br><b>가능하면 사진 대신 그림 얼굴이나 풍경 · 물건 사진을 써 주세요.</b>',
+    fcWarnNo: '그림 얼굴로 할게요',
+    fcWarnYes: '알고 있어요, 사진 올리기',
+    fcSecure: '암호화 대화방에서는 그림 얼굴만 쓸 수 있어요.',
     awMyStatus: '내 상태',
     awDescMember: '자리를 비운 동안, 상대가 메시지를 보내면 아래 문구가 한 번 자동으로 나갑니다.',
     awHintMember: '예: 수업 중이야 · 운전 중 · 자는 중',
@@ -978,6 +1002,18 @@ const I18N = {
     menuReport: '🚩 Report',
     menuExport: '🖨️ Export conversation',
     menuAway: '🟡 Away settings',
+    menuFace: '🙂 My face',
+    fcTitle: '🙂 My face',
+    fcDesc: 'Shown next to your name in this room — only people in this room can see it.',
+    fcPhoto: '📷 Use a photo',
+    fcClear: 'Use my initial (remove)',
+    fcClose: 'Close',
+    fcSaved: 'Updated.',
+    fcWarnTitle: '⚠️ Wait a moment',
+    fcWarn: 'Aliascall is a service for hiding your face and number.<br>If you upload a real photo of yourself, people in this room may recognize you — and anyone can take a screenshot.<br><b>If you can, use an emoji face or a photo of scenery or an object instead.</b>',
+    fcWarnNo: 'Use an emoji',
+    fcWarnYes: 'I understand, upload a photo',
+    fcSecure: 'Encrypted rooms can only use emoji faces.',
     awMyStatus: 'My status',
     awDescMember: 'While you are away, this message is sent once automatically when the other person writes to you.',
     awHintMember: 'e.g. In class · Driving · Sleeping',
@@ -1382,6 +1418,7 @@ let hotlineId = null;
 let mySenderAnonId = null;
 let myNickname = null;
 let memberNicknames = {};
+let memberFaces = {};   // 🔴 2026-12-12 가린 번호 → 얼굴(그림 글자 또는 data:image)
 let accessToken = null;
 let renderedMsgIds = new Set();
 
@@ -1576,6 +1613,10 @@ async function init(){
     setRoomTitle(data.title);
     (data.members || []).forEach((m) => { memberNicknames[m.member_anon_id] = m.nickname; });
     myNickname = memberNicknames[mySenderAnonId] || T('meNickname');
+    /* 🔴 2026-12-12 얼굴 */
+    memberFaces = {};
+    (data.members || []).forEach((m) => { if (m.face) memberFaces[m.member_anon_id] = m.face; });
+    if (data.ownerAnonId && data.ownerFace) memberFaces[data.ownerAnonId] = data.ownerFace;
 
     // 2026-08-21 신설: 암호화 상품이면, URL의 #k=(가장 우선) 또는 이 브라우저에 저장된 열쇠를 찾음
     if (roomIsSecure) {
@@ -1789,6 +1830,7 @@ function subscribeChat(){
     .on('broadcast', { event: 'goal-deleted' }, ({ payload }) => { currentGoals = currentGoals.filter((g) => g.id !== payload.id); renderGoalsStrip(); }) // 2026-08-22 신설
     .on('broadcast', { event: 'typing' }, ({ payload }) => showTypingIndicator(payload.nickname)) // 2026-08-22 신설
     .on('broadcast', { event: 'read-receipt' }, ({ payload }) => { memberLastReadAt[payload.anonId] = payload.readAt; refreshReadTags(); }) // 2026-08-22 신설
+    .on('broadcast', { event: 'face-changed' }, ({ payload }) => hlFaceChanged(payload)) // 🔴 2026-12-12 얼굴
     .subscribe();
 }
 
@@ -1957,7 +1999,11 @@ async function appendChatMessage(msg){
   if (!isMe) {
     const label = document.createElement('div');
     label.className = 'sender-label';
-    label.textContent = displayNickname(msg.sender_nickname);
+    /* 🔴 2026-12-12 이름 옆에 얼굴(정한 사람만) */
+    label.dataset.anon = msg.sender_anon_id || '';
+    const fc = document.createElement('span'); fc.className = 'hl-face'; hlPaintFace(fc, memberFaces[msg.sender_anon_id]);
+    const nm = document.createElement('span'); nm.textContent = displayNickname(msg.sender_nickname);
+    label.appendChild(fc); label.appendChild(nm);
     list.appendChild(label);
   }
 
@@ -3934,7 +3980,7 @@ async function loadRoomConfig(){
     // ⚠ 자리비움 문구(presets)는 개설자만 읽힘(RLS). 참가자는 건너뜀.
     const [presetsRes, { data: board }, { data: items }] = await Promise.all([
       isRoomOwner
-        ? sb.from('hotline_away_presets').select('*').eq('hotline_id', hotlineId).order('sort_order')
+        ? sb.from('hotline_away_presets').select('*').eq('hotline_id', hotlineId).is('member_anon_id', null).order('sort_order')   // 🔴 2026-12-12 참가자 문구는 빼고
         : Promise.resolve({ data: [] }),
       sb.from('hotline_board').select('*').eq('hotline_id', hotlineId).maybeSingle(),
       sb.from('hotline_board_items').select('*').eq('hotline_id', hotlineId).order('sort_order'),
@@ -4047,6 +4093,87 @@ on('awAddBtn', 'click', async () => {
   document.getElementById('awNewLabel').value = '';
   document.getElementById('awNewMsg').value = '';
   renderAwayPanel();
+});
+
+// =====================================================================
+// 🔴 2026-12-12 회선방 얼굴(그림 · 사진) — aliascall-hotline-face · 59_hotline_face_away.sql
+//   기본은 그림 얼굴. 사진은 경고문을 본 뒤에만, 160px 로 줄여서(원본 · 위치정보 없음). 암호화 방은 그림만.
+// =====================================================================
+const FC_EMOJI = ['🐶','🐱','🐻','🐼','🦊','🐰','🐯','🐨','🐸','🐧','🦁','🐵','🌸','🌻','🍀','🌙','⭐','🌈','☕','🍩','🎈','🎧','⚽','🚗'];
+function hlPaintFace(el, face){
+  if (!el) return;
+  el.textContent = '';
+  if (!face) return;
+  if (/^data:image\/(jpeg|webp|png);base64,/.test(face)) { const im = document.createElement('img'); im.src = face; im.alt = ''; el.appendChild(im); }
+  else el.textContent = face;
+}
+function hlFaceChanged(p){
+  if (!p || !p.anonId) return;
+  if (p.face) memberFaces[p.anonId] = p.face; else delete memberFaces[p.anonId];
+  document.querySelectorAll('.sender-label').forEach((l) => { if (l.dataset.anon === p.anonId) hlPaintFace(l.querySelector('.hl-face'), p.face); });
+  if (p.anonId === mySenderAnonId) fcRender();
+}
+function fcRender(){
+  hlPaintFace(document.getElementById('fcNow'), memberFaces[mySenderAnonId]);
+  const nowEl = document.getElementById('fcNow');
+  if (nowEl && !memberFaces[mySenderAnonId]) nowEl.textContent = (myNickname || '?').slice(0, 1);
+  const nm = document.getElementById('fcNowName'); if (nm) nm.textContent = myNickname || '';
+  const g = document.getElementById('fcGrid'); if (!g) return;
+  g.innerHTML = '';
+  FC_EMOJI.forEach((e) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = e;
+    if (memberFaces[mySenderAnonId] === e) b.className = 'on';
+    b.addEventListener('click', () => fcSave(e));
+    g.appendChild(b);
+  });
+  const pb = document.getElementById('fcPhotoBtn'); if (pb) pb.style.display = roomIsSecure ? 'none' : '';
+}
+async function fcSave(face){
+  const st = document.getElementById('fcStatus');
+  try {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/aliascall-hotline-face`, {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ hotlineId, face: face || '', memberAnonId: accessToken ? undefined : hotlineAnonId }),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { alert(d.code === 'secure_no_photo' ? T('fcSecure') : (d.error || T('alertTryLater'))); return; }
+    hlFaceChanged({ anonId: mySenderAnonId, face: d.face });
+    if (st) { st.textContent = T('fcSaved'); setTimeout(() => { st.textContent = ''; }, 1500); }
+  } catch (e) { console.error('[face] 저장 실패', e); alert(T('alertTryLater')); }
+}
+// 사진은 화면에서 160px 정사각형으로 다시 그려 보냄 → 원본 · 촬영 위치 같은 꼬리표가 남지 않음
+function fcShrink(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const S = 160, c = document.createElement('canvas'); c.width = S; c.height = S;
+      const k = Math.min(im.width, im.height), sx = (im.width - k) / 2, sy = (im.height - k) / 2;
+      c.getContext('2d').drawImage(im, sx, sy, k, k, 0, 0, S, S);
+      URL.revokeObjectURL(url);
+      let q = 0.78, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 55000 && q > 0.3) { q -= 0.12; out = c.toDataURL('image/jpeg', q); }
+      resolve(out);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    im.src = url;
+  });
+}
+on('openFaceBtn', 'click', () => {
+  document.getElementById('moreMenuOverlay').classList.remove('show');
+  document.getElementById('fcWarn').style.display = 'none';
+  fcRender();
+  document.getElementById('fcPanel').classList.add('show');
+});
+on('fcCloseBtn', 'click', () => document.getElementById('fcPanel').classList.remove('show'));
+on('fcPanel', 'click', (e) => { if (e.target === document.getElementById('fcPanel')) document.getElementById('fcPanel').classList.remove('show'); });
+on('fcClearBtn', 'click', () => fcSave(''));
+on('fcPhotoBtn', 'click', () => { document.getElementById('fcWarn').style.display = 'block'; });   // 사진은 늘 경고문 먼저
+on('fcWarnNo', 'click', () => { document.getElementById('fcWarn').style.display = 'none'; });
+on('fcWarnYes', 'click', () => { document.getElementById('fcWarn').style.display = 'none'; document.getElementById('fcFile').click(); });
+on('fcFile', 'change', async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try { await fcSave(await fcShrink(f)); } catch (err) { alert(T('alertTryLater')); }
 });
 
 on('openAwayBtn', 'click', () => {
@@ -4452,6 +4579,33 @@ on('exFilesBtn', 'click', async () => {
 
 </script>
 <!-- 2026-08-25 신설: 자리비움 설정 (개설자 전용) -->
+<!-- 🔴 2026-12-12 내 얼굴(그림 · 사진) -->
+<div class="cfg-panel" id="fcPanel">
+  <div class="cfg-box">
+    <h3 data-i18n="fcTitle">🙂 내 얼굴</h3>
+    <div class="cfg-desc" data-i18n="fcDesc">이 방에서 내 이름 옆에 보일 얼굴이에요. 이 방 사람들에게만 보여요.</div>
+    <div class="fc-now"><span class="hl-face" id="fcNow"></span><span id="fcNowName" style="font-weight:700;"></span></div>
+    <div class="fc-grid" id="fcGrid"></div>
+    <div id="fcWarn" class="fc-warn" style="display:none;">
+      <div style="font-weight:800; margin-bottom:4px;" data-i18n="fcWarnTitle">⚠️ 잠깐만요</div>
+      <div data-i18n-html="fcWarn"></div>
+      <div class="cfg-actions" style="margin-top:10px;">
+        <button type="button" class="cfg-sub" id="fcWarnNo" data-i18n="fcWarnNo">그림 얼굴로 할게요</button>
+        <button type="button" class="cfg-primary" id="fcWarnYes" data-i18n="fcWarnYes">알고 있어요, 사진 올리기</button>
+      </div>
+    </div>
+    <input type="file" id="fcFile" accept="image/*" style="display:none;">
+    <div class="cfg-actions">
+      <button type="button" class="cfg-sub" id="fcPhotoBtn" data-i18n="fcPhoto">📷 사진 쓰기</button>
+      <button type="button" class="cfg-sub" id="fcClearBtn" data-i18n="fcClear">첫 글자로 (지우기)</button>
+    </div>
+    <div class="cfg-actions">
+      <button type="button" class="cfg-cancel" id="fcCloseBtn" data-i18n="fcClose">닫기</button>
+    </div>
+    <div class="cfg-status" id="fcStatus"></div>
+  </div>
+</div>
+
 <div class="cfg-panel" id="awPanel">
   <div class="cfg-box">
     <h3 data-i18n="awTitle">🟡 자리비움 설정</h3>
