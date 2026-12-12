@@ -3086,7 +3086,7 @@ document.getElementById('confirmDeleteBtn').addEventListener('click', async () =
   function link(text, plan){
     var a = document.createElement('a');
     a.className = 'reg-renew-btn sub-pay-main ac-plan-go';
-    a.href = 'aliascall_plans.html' + (plan ? '?plan=' + plan : '');
+    a.href = 'aliascall_plans.html' + (plan ? '?plan=' + plan + '&goal=all' : '');   // 🔴 2026-12-12 긴급만이 아니라 전체 상품(회선 · 프로 · 사용량)을 함께 보이게
     a.textContent = text;
     return a;
   }
