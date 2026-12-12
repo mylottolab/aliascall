@@ -3115,8 +3115,8 @@ on('musicFileInput', 'change', async (e) => {
       });
     }
     const uploadRes = await fetch(`${SUPABASE_URL}/functions/v1/aliascall-hotline-file-upload`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ hotlineId, base64Data, contentType: file.type || 'audio/mpeg', fileName: file.name, fileType: 'audio' }),
+      method: 'POST', headers: authHeaders(),   // 🔴 2026-12-12 이 방 사람만 올리게 — 개설자는 로그인, 참가자는 내 번호
+      body: JSON.stringify({ hotlineId, base64Data, contentType: file.type || 'audio/mpeg', fileName: file.name, fileType: 'audio', memberAnonId: accessToken ? undefined : hotlineAnonId }),
     });
     const uploadData = await uploadRes.json();
     if (!uploadRes.ok) throw new Error(uploadData.error);
@@ -3198,8 +3198,8 @@ async function uploadAndSendFile(file){
     }
 
     const uploadRes = await fetch(`${SUPABASE_URL}/functions/v1/aliascall-hotline-file-upload`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ hotlineId, base64Data, contentType: file.type, fileName: file.name, fileType }),
+      method: 'POST', headers: authHeaders(),   // 🔴 2026-12-12 이 방 사람만 올리게
+      body: JSON.stringify({ hotlineId, base64Data, contentType: file.type, fileName: file.name, fileType, memberAnonId: accessToken ? undefined : hotlineAnonId }),
     });
     const uploadData = await uploadRes.json();
     if (!uploadRes.ok) throw new Error(uploadData.error);
