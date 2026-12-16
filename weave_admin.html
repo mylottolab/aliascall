@@ -168,6 +168,9 @@ td a:hover{text-decoration:underline}
       pages:[ { n:'신고 · 정지 · 방 멈춤 · 방 목록', u: AC + 'aliascall_admin_dangolbang.html' } ] },
     { id:'kfortune', name:'한국전통운세', em:'🔮', c:'#A9322A', srv:'al', site:'koreanfortune.kr', pkg:'com.weaveapp.kfortune', g:'none', a:'review',
       pages:[ { n:'주문 · 매출 · 이용권', u: AL + 'fortune_admin.html' }, { n:'사이트 보기', u:'https://koreanfortune.kr/' }, { n:'소개 페이지 · 영상', u:'https://koreanfortune.kr/intro/' } ] },
+    // 🏮 2026-12-16 도사님께 물어봐 (askdosa.com) — 웹만(앱 없음). 한국전통운세와 같은 서버 · 같은 주문 표, 매출은 따로 셈
+    { id:'askdosa', name:'도사님께 물어봐', em:'🏮', c:'#3A2A1E', srv:'al', site:'askdosa.com', pkg:'', g:'none', a:'none',
+      pages:[ { n:'주문 · 매출 (AI 역술가 상담)', u: AL + 'fortune_admin.html?app=askdosa' }, { n:'사이트 보기', u:'https://askdosa.com/' } ] },
     { id:'allim', name:'알림로또', em:'🎱', c:'#d9480f', srv:'al', site:'mylottolab.github.io/my-lotto-lab', pkg:'com.weaveapp.mylottolab', g:'live', a:'live', lotto:true,
       pages:[ { n:'매출 · 입금 · 가입 · 접속', u: AL + 'admin_points.html' }, { n:'통계 · 당첨결과 관리', u:'https://mylottolab.github.io/my-lotto-lab/admin.html' } ] },
     { id:'paper', name:'PaperLotto', em:'📄', c:'#b08900', srv:'pl', site:'paperlotto.com', pkg:'com.weaveapp.paperlotto', g:'live', a:'live', lotto:true,
@@ -235,7 +238,7 @@ td a:hover{text-decoration:underline}
         list.map(function(a){
           return '<tr style="--c:' + a.c + '"><td class="nm"><span class="dot"></span>' + a.em + ' <b>' + esc(a.name) + '</b>' + (a.same ? '<br><span class="pk">' + esc(a.same) + '</span>' : '') + '</td>' +
             '<td><a href="https://' + esc(a.site) + '" target="_blank" rel="noopener">' + esc(a.site) + ' ↗</a></td>' +
-            '<td><a class="pk" href="https://play.google.com/store/apps/details?id=' + esc(a.pkg) + '" target="_blank" rel="noopener" title="구글 Play 스토어 페이지">' + esc(a.pkg) + '</a></td>' +
+            (a.pkg ? '<td><a class="pk" href="https://play.google.com/store/apps/details?id=' + esc(a.pkg) + '" target="_blank" rel="noopener" title="구글 Play 스토어 페이지">' + esc(a.pkg) + '</a></td>' : '<td style="opacity:.6">웹만</td>') +
             '<td><button type="button" class="st" data-st="' + a.id + '|g" data-v="' + stv(a, 'g') + '">' + STL[stv(a, 'g')] + '</button></td>' +
             '<td><button type="button" class="st" data-st="' + a.id + '|a" data-v="' + stv(a, 'a') + '">' + STL[stv(a, 'a')] + '</button></td>' +
             '<td><div class="pg">' + a.pages.map(function(pg, i){ return '<button type="button" data-app="' + a.id + '|' + i + '">' + esc(pg.n) + '</button>'; }).join('') + '</div></td></tr>';

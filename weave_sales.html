@@ -147,7 +147,7 @@ var store = { get: function(k, d){ try { var v = localStorage.getItem(k); return
 /* ── 앱 ── */
 var APPS = [
   { id:'ppo', name:'폰플러스원', srv:'burum' }, { id:'wafa', name:'와파', srv:'burum' }, { id:'burum', name:'부름', srv:'burum' }, { id:'nureum', name:'누름', srv:'burum' }, { id:'baronu', name:'바로너', srv:'burum' },
-  { id:'garim', name:'가림콜', srv:'garim' }, { id:'baroka', name:'바로카', srv:'garim' }, { id:'dantok', name:'단톡방', srv:'garim' }, { id:'yaja', name:'야자타임공화국', srv:'garim' }, { id:'boss', name:'BOSS공화국', srv:'garim' }, { id:'dangol', name:'단골창구', srv:'garim' }, { id:'kfortune', name:'한국전통운세', srv:'allim' },
+  { id:'garim', name:'가림콜', srv:'garim' }, { id:'baroka', name:'바로카', srv:'garim' }, { id:'dantok', name:'단톡방', srv:'garim' }, { id:'yaja', name:'야자타임공화국', srv:'garim' }, { id:'boss', name:'BOSS공화국', srv:'garim' }, { id:'dangol', name:'단골창구', srv:'garim' }, { id:'kfortune', name:'한국전통운세', srv:'allim' }, { id:'askdosa', name:'도사님께 물어봐', srv:'allim' },
   { id:'allim', name:'알림로또', srv:'allim', lotto:true }, { id:'paper', name:'PaperLotto', srv:'paper', lotto:true } ];
 var APP = {}; APPS.forEach(function(a){ APP[a.id] = a; });
 /* 🔴 2026-12-06 로또를 뺀 앱 수 (폰플러스원 · 야자타임 · BOSS 더해 12개) */
