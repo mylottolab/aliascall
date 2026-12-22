@@ -68,7 +68,8 @@ details.set summary::-webkit-details-marker{ display:none; }
 .chk{ display:flex; align-items:center; gap:8px; font-size:14.5px; margin-top:10px; }
 .new{ background:var(--card); border:2px dashed var(--line); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:10px; }
 .new h3{ margin:0; font-size:16px; }
-.presets{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.presets{ display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:4px; margin:0 -4px; padding-left:4px; padding-right:4px; -webkit-overflow-scrolling:touch; }
+.presets button{ flex:0 0 76px; scroll-snap-align:start; }
 .presets button{ border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:12px; padding:10px 4px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .presets button.on{ border-color:var(--p); background:var(--chip); color:var(--p); }
 .presets button i{ font-style:normal; font-size:22px; }
@@ -126,16 +127,24 @@ var PRE = {
            greet: '찾아 주셔서 감사합니다.', tell: '영업시간과 안내(여기에 적어 주세요)', ask: '문의 내용과 예약을 원하면 날짜 · 시간 · 인원', finish: '담당자에게 전해 다시 연락드리겠다고 말하기' },
   desk:  { i: '🪑', ko: '자리',     en: 'Desk / room', top: ['담당자를 찾으시면', 'QR을 찍어 주세요'], top_en: ['Looking for someone?', 'Scan this QR'],
            greet: '이 자리 담당자의 비서입니다. 무엇을 도와드릴까요?', tell: '담당자가 자리에 없을 수 있다는 것', ask: '용건과 이름', finish: '담당자에게 전하겠다고 말하기' },
-  lost:  { i: '🎒', ko: '물건',     en: 'Item', top: ['주우셨나요?', '찍으면 주인에게 연락'], top_en: ['Found this?', 'Scan to reach the owner'],
+  lost:  { i: '🎒', ko: '분실',     en: 'Lost item', top: ['주우셨나요?', '찍으면 주인에게 연락'], top_en: ['Found this?', 'Scan to reach the owner'],
            greet: '찾아 주셔서 정말 감사합니다.', tell: '주인이 이 물건을 찾고 있다는 것', ask: '어디서 발견했는지, 지금 물건이 어디 있는지, 돌려받을 방법', finish: '주인에게 바로 알리겠다고 감사 인사하기' },
   pet:   { i: '🐾', ko: '반려동물', en: 'Pet', top: ['이 아이를 발견하셨나요?', 'QR을 찍어 주세요'], top_en: ['Found this pet?', 'Scan this QR'],
            greet: '이 아이를 발견해 주셔서 감사합니다.', tell: '보호자에게 지금 알리고 있다는 것', ask: '지금 있는 장소와 아이 상태, 잠시 데리고 있어 줄 수 있는지', finish: '보호자가 곧 연락하거나 갈 것이라고 말하기' },
   event: { i: '🎪', ko: '행사',     en: 'Event', top: ['행사 안내는', 'QR을 찍어 주세요'], top_en: ['Event info?', 'Scan this QR'],
            greet: '행사 안내 비서입니다.', tell: '행사 안내(여기에 적어 주세요)', ask: '궁금한 점', finish: '담당자에게 전하겠다고 말하기' },
-  custom:{ i: '📍', ko: '직접 정하기', en: 'Custom', top: ['연락하실 분은', 'QR을 찍어 주세요'], top_en: ['To get in touch', 'scan this QR'],
+  parking:{ i: '🅿️', ko: '주차',    en: 'Parking', top: ['주차 문제로 연락하실 분은', 'QR을 찍어 주세요'], top_en: ['Parking problem?', 'Scan to reach the owner'],
+           greet: '주차 문제로 연락 주셨나요? 차주에게 바로 알리겠습니다.', tell: '차주에게 지금 알리고 있다는 것', ask: '차를 빼야 하는지, 있는 위치와 얼마나 급한지', finish: '차주에게 바로 전하고 곧 연결해 드리겠다고 말하기' },
+  missing:{ i: '🆘', ko: '실종',    en: 'Missing', top: ['이 분을 보셨나요?', 'QR을 찍어 보호자에게 알려 주세요'], top_en: ['Have you seen this person?', 'Scan to tell the family'],
+           greet: '알려 주셔서 정말 고맙습니다.', tell: '보호자가 애타게 찾고 있다는 것, 위험해 보이면 112 · 119에 먼저 알려 달라는 것', ask: '언제 어디서 봤는지, 지금 함께 있는지, 상태는 어떤지', finish: '보호자에게 즉시 알리겠다고 말하기' },
+  away:  { i: '🕒', ko: '부재중',   en: 'Away', top: ['지금 자리에 없어요', 'QR을 찍어 연락 주세요'], top_en: ['Not here right now', 'Scan to leave word'],
+           greet: '지금 자리에 없어요. 용건을 남겨 주시면 바로 전하겠습니다.', tell: '주인이 지금 자리에 없다는 것', ask: '이름과 용건', finish: '주인에게 바로 전하겠다고 말하기' },
+  left:  { i: '📦', ko: '두고 감',  en: 'Left here', top: ['잠시 두고 간 물건이에요', '문제가 있으면 QR을 찍어 주세요'], top_en: ['Left here for a moment', 'Problem? Scan this QR'],
+           greet: '이 물건은 주인이 잠시 두고 간 것입니다.', tell: '주인이 곧 가지러 온다는 것', ask: '물건을 옮겨야 하는지, 어떤 문제가 있는지', finish: '주인에게 바로 알리겠다고 말하기' },
+  custom:{ i: '📍', ko: '기타',     en: 'Other', top: ['연락하실 분은', 'QR을 찍어 주세요'], top_en: ['To get in touch', 'scan this QR'],
            greet: '', tell: '주인이 지금 바로 받기 어렵다는 것', ask: '이름과 용건', finish: '주인에게 전하겠다고 말하기' },
 };
-var NEW_PRESETS = ['door', 'shop', 'desk', 'event'];
+var NEW_PRESETS = ['door', 'shop', 'desk', 'event', 'parking', 'lost', 'missing', 'away', 'left', 'custom'];
 var CAT2PRE = { vehicle: 'car', pet: 'pet', lost_item: 'lost' };
 var CAT_NAME = { vehicle: ['차량', 'Car'], pet: ['반려동물', 'Pet'], lost_item: ['물건', 'Item'], vulnerable_person: ['보호가 필요한 분', 'Person'],
                  callback_contact: ['장소 · 자리', 'Place'], temp_contact: ['임시 연락처', 'Temporary contact'], misc_incident: ['기타', 'Other'] };
@@ -155,7 +164,7 @@ function texts(){
   $('balL').textContent = T('남은 위브 응대 시간', 'Weve answering time left');
   $('balS').textContent = T('위브가 응대하는 동안만 줄어듭니다. 주인이 직접 받은 뒤의 통화는 줄지 않아요. 시간이 없으면 위브 없이 예전처럼 바로 연결됩니다.',
                             'Only counts while Weve is answering — not after you take over. With no time left, contacts reach you directly as before.');
-  $('newH').textContent = T('＋ 새 장소 · 자리 QR 만들기', '＋ New QR for a place or desk');
+  $('newH').textContent = T('＋ 새 위브 QR 만들기 (옆으로 넘겨 더 보기)', '＋ New Weve QR (swipe for more)');
   $('newPlaceL').textContent = T('이름 (스티커와 연락하는 사람 화면에 보여요)', 'Name (shown on the sticker and to the person contacting you)');
   $('newPlace').placeholder = T('예: 101동 현관, 2층 회의실, ○○분식', 'e.g. Unit 101 door, Room 2F, Joe\'s Diner');
   $('newGo').textContent = T('만들기', 'Create');

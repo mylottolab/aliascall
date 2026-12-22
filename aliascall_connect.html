@@ -1221,7 +1221,13 @@ async function loadCategoryDetail(registrationId, category){
       if (data.species) rows.push([t.speciesLabel, data.species]);
       if (data.pet_name) rows.push([t.petNameLabel, data.pet_name]);
     } else if (category === 'callback_contact') {
-      if (data.reason) rows.push([t.reasonLabel, data.reason]);
+      /* 🔴 2026-12-22 위브 QR 로 만든 장소 QR 은 사유가 'weveqr:<묶음>' — 사람이 읽는 말로 */
+      if (data.reason) {
+        const wq = /^weveqr:(\w+)$/.exec(data.reason);
+        const WQ = { door: ['현관', 'Front door'], shop: ['가게', 'Shop'], desk: ['자리', 'Desk'], event: ['행사', 'Event'], parking: ['주차', 'Parking'], lost: ['분실', 'Lost item'],
+                     missing: ['실종', 'Missing'], away: ['부재중', 'Away'], left: ['두고 감', 'Left here'], custom: ['기타', 'Other'], car: ['차량', 'Car'], pet: ['반려동물', 'Pet'] };
+        rows.push([t.reasonLabel, wq ? ((WQ[wq[1]] || WQ.custom)[currentLang === 'en' ? 1 : 0]) : data.reason]);
+      }
       if (data.location_note) rows.push([t.locationLabel, data.location_note]);
     }
     if (rows.length === 0) return;
