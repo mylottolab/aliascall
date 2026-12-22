@@ -10,13 +10,14 @@
   · 내 등록물(차량 · 반려동물 · 물건 …)과 새 「장소 QR」(현관 · 가게 · 자리 · 행사)에 위브를 붙입니다
   · QR마다: 위브 켜기 · 묶음(현관/차량/가게/…) · 이름 · 첫마디 · 알려 줄 것 · 물어볼 것 · 마무리 · 조용한 시간 · 잠시 멈춤
   · 스티커: QR(https://aliascall.com/q.html?c=코드) + 같은 8자리 코드 숫자 + garimcall.com/q 안내
-  · 이용권: aliascall_weveqr30 · aliascall_weveqr60 (weveqr-verify 가 확인)
+  · 시간: 2026-12-23부터 AI 시간(통역과 같은 지갑 · aliascall_interp30 / 60 · interp-verify) — sql 66
   · 실시간 자막 · 가로채기 · 기록: weve_qr_live.html
   · 서버: baroka/sql/64_weve_qr.sql
 ===================================================================== -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="weve_qr_store.js?v=20261222a"></script>
+<script src="weave_interp.js?v=20261129e"></script>
+<script>var WQS = WI.store;   /* 2026-12-23 위브 긴급응대도 AI 시간(통역과 같은 시간)에서 씁니다 — 결제는 통역 상품 그대로 */</script>
 <style>
 :root{ --bg:#F6F3FA; --card:#FFFFFF; --ink:#1D1B22; --soft:#5F5A6B; --line:#E3DCEF; --p:#6A3D9A; --p2:#8A5CC0; --ok:#1F8A83; --warn:#B45309; --bad:#D93A3A; --chip:#EFE8F8; }
 @media (prefers-color-scheme: dark){ :root{ --bg:#141019; --card:#1F1A27; --ink:#F2EEF8; --soft:#ABA3BA; --line:rgba(255,255,255,.12); --p:#B68AE6; --p2:#C9A6F0; --ok:#3CC2B9; --warn:#F2A33A; --chip:rgba(182,138,230,.16); } .btns .pri{ color:#1D1230 !important; } }
@@ -108,7 +109,7 @@ details.set summary::-webkit-details-marker{ display:none; }
   <div class="inpanel" id="inboxPanel" hidden></div>
 
   <div class="bal">
-    <div class="l" id="balL">남은 위브 응대 시간</div>
+    <div class="l" id="balL">남은 AI 시간</div>
     <div class="v" id="balV">…</div>
     <div class="s" id="balS"></div>
     <div class="buy"><button type="button" id="b30"></button><button type="button" id="b60"></button></div>
@@ -180,7 +181,7 @@ function texts(){
   $('histLink').textContent = T('기록', 'History');
   $('intro').textContent = T('장소 · 자리 · 물건에 붙인 QR로 누가 연락하면, 위브가 그 QR에 맞춰 먼저 받아요. 알림을 누르면 대화를 자막으로 보다가 「내가 받기」로 직접 이어받을 수 있어요. 서로의 전화번호는 보이지 않아요.',
                              'When someone contacts you through a QR on a place, desk or item, Weve answers first with that QR\'s script. Tap the alert to watch live captions and take over with "I\'ll take it". Phone numbers stay hidden.');
-  $('balL').textContent = T('남은 위브 응대 시간', 'Weve answering time left');
+  $('balL').textContent = T('남은 AI 시간 · 통역과 위브 긴급응대에 함께 써요', 'AI time left · shared by interpreting and Weve answering');
   $('balS').textContent = T('위브가 응대하는 동안만 줄어듭니다. 주인이 직접 받은 뒤의 통화는 줄지 않아요. 시간이 없으면 위브 없이 예전처럼 바로 연결됩니다.',
                             'Only counts while Weve is answering — not after you take over. With no time left, contacts reach you directly as before.');
   $('newH').textContent = T('＋ 새 위브 QR 만들기 (옆으로 넘겨 더 보기)', '＋ New Weve QR (swipe for more)');
@@ -195,12 +196,12 @@ function texts(){
 function paintBal(){
   var left = DATA ? DATA.seconds_left : null;
   $('balV').textContent = left == null ? '…' : fmtSec(left);
-  var prods = (DATA && DATA.products) || [{ code: 'weveqr30', seconds: 1800, price_krw: 5500 }, { code: 'weveqr60', seconds: 3600, price_krw: 9900 }];
-  [['b30', 'weveqr30'], ['b60', 'weveqr60']].forEach(function(x){
+  var prods = (DATA && DATA.products) || [{ code: 'interp30', seconds: 1800, price_krw: 6600 }, { code: 'interp60', seconds: 3600, price_krw: 12100 }];
+  [['b30', 'interp30'], ['b60', 'interp60']].forEach(function(x){
     var p = prods.find(function(q){ return q.code === x[1]; }); var b = $(x[0]);
     if (!p) { b.hidden = true; return; }
     b.hidden = false; b.disabled = buying;
-    b.innerHTML = esc(buying ? T('잠시만…', 'Wait…') : T('긴급응대 이용권 ' + (p.seconds / 60) + '분', 'Answering pass ' + (p.seconds / 60) + ' min')) + '<small>' + esc(won(p.price_krw)) + '</small>';
+    b.innerHTML = esc(buying ? T('잠시만…', 'Wait…') : T('AI 시간 ' + (p.seconds / 60) + '분', 'AI time ' + (p.seconds / 60) + ' min')) + '<small>' + esc(won(p.price_krw)) + '</small>';
   });
 }
 
@@ -368,14 +369,14 @@ WQS.onDone = function(r){
 };
 async function buy(code){
   if (buying) return;
-  if (!WQS.inApp()) { say('info', T('위브 QR 이용권은 가림콜 앱(구글 플레이 · 앱스토어)에서 살 수 있어요.', 'Weve QR time can be bought in the Garimcall app (Google Play / App Store).')); return; }
+  if (!WQS.inApp()) { say('info', T('AI 시간은 가림콜 앱(구글 플레이 · 앱스토어)에서 살 수 있어요.', 'AI time can be bought in the Garimcall app (Google Play / App Store).')); return; }
   buying = true; paintBal(); say('info', T('결제창을 여는 중…', 'Opening the payment window…'));
   var ok = await WQS.buy(code);
   if (!ok) { buying = false; paintBal(); }
   setTimeout(function(){ if (buying) { buying = false; paintBal(); } }, 90000);
 }
-$('b30').onclick = function(){ buy('weveqr30'); };
-$('b60').onclick = function(){ buy('weveqr60'); };
+$('b30').onclick = function(){ buy('interp30'); };
+$('b60').onclick = function(){ buy('interp60'); };
 $('back').onclick = function(){ if (history.length > 1) history.back(); else location.href = 'aliascall_my_account.html'; };
 
 /* ── 위브가 받은 QR 현황 (미확인 수 · 눌러서 요약 펼치기) ── */
