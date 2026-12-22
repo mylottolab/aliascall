@@ -401,7 +401,7 @@ main{ max-width:480px; margin:0 auto; padding:28px 20px 60px; }
 <!-- 🔴 2026-10-07 화면 설정(주간/야간·색깔·글자) -->
 <script src="aliascall_theme.js?v=20261103b"></script>
 <script src="aliascall_parking_plate.js?v=20261113a"></script>
-<script src="aliascall_qr_sticker.js?v=20261113a"></script>
+<script src="aliascall_qr_sticker.js?v=20261223a"></script>
 <script src="aliascall_temp_names.js?v=20261029"></script>
 <script>document.addEventListener('DOMContentLoaded',function(){try{if((localStorage.getItem('aliascall_lang')||'').indexOf('en')===0){var b=document.getElementById('acThemeOpen');if(b)b.textContent='🎨 Display';}}catch(e){}});</script>
 </head>
@@ -2337,8 +2337,8 @@ async function loadMyRegistrations(userId){
           <div class="reg-qr-wrap">
             <div class="reg-qr-box" id="qr-${r.id}"></div>
             <div class="reg-qr-token" title="${r.qr_code_token || ''}">${I18N[currentLang].tokenLabel} ${(r.qr_code_token || '').slice(0, 8)}…</div>
-            <button type="button" class="reg-qr-download${r.category === 'vehicle' ? ' reg-vbtn' : ''}" ${r.category === 'vehicle' ? 'style="background:#1F8A83"' : ''} data-id="${r.id}" data-name="${label}" data-token="${r.qr_code_token || ''}" data-cat="${r.category}">${r.category === 'vehicle' ? (currentLang === 'en' ? '⬇ QR download' : '⬇ QR 다운로드') : I18N[currentLang].qrDownloadBtn}</button>
-            <button type="button" class="reg-qr-print${r.category === 'vehicle' ? ' reg-vbtn' : ''}" ${r.category === 'vehicle' ? 'style="background:#6A3D9A"' : ''} data-id="${r.id}" data-name="${label}" data-token="${r.qr_code_token || ''}" data-cat="${r.category}">${r.category === 'vehicle' ? (currentLang === 'en' ? '🏷 Print QR sticker' : '🏷 QR 스티커 인쇄') : I18N[currentLang].qrPrintBtn}</button>
+            <button type="button" class="reg-qr-download${r.category === 'vehicle' ? ' reg-vbtn' : ''}" ${r.category === 'vehicle' ? 'style="background:#1F8A83"' : ''} data-id="${r.id}" data-name="${label}" data-token="${r.qr_code_token || ''}" data-cat="${r.category}">${currentLang === 'en' ? '⬇ Save QR sticker' : '⬇ QR 스티커 저장'}</button>
+            <button type="button" class="reg-qr-print${r.category === 'vehicle' ? ' reg-vbtn' : ''}" ${r.category === 'vehicle' ? 'style="background:#6A3D9A"' : ''} data-id="${r.id}" data-name="${label}" data-token="${r.qr_code_token || ''}" data-cat="${r.category}">${currentLang === 'en' ? '🏷 Print QR sticker' : '🏷 QR 스티커 인쇄'}</button>
             ${r.category === 'vehicle' ? '<a class="reg-film reg-vbtn" style="background:#2F6FD6" href="https://smartstore.naver.com/lottopaper/products/13870970969" target="_blank" rel="noopener">' + (currentLang === 'en' ? '🛡 Buy protective film' : '🛡 보호필름 구매') + '</a>' : ''}
             ${r.category === 'vehicle' && r.qr_code_token ? '<button type="button" class="reg-plate-print" data-token="' + r.qr_code_token + '">' + (currentLang === 'en' ? '🔺 Dashboard sign' : '🔺 대시보드 알림판') + '</button>' : ''}
             ${r.category === 'vehicle' ? (window.__carPaid.has(r.id)
@@ -2364,7 +2364,8 @@ async function loadMyRegistrations(userId){
     btn.addEventListener('click', () => deleteRegistration(btn.dataset.id, userId));
   });
   container.querySelectorAll('.reg-qr-download').forEach((btn) => {
-    btn.addEventListener('click', () => (btn.dataset.cat === 'vehicle' && window.QRSticker) ? vehicleSticker(btn.dataset.id, btn.dataset.token, false) : downloadQr(btn.dataset.name, btn.dataset.token));
+    /* 🔴 2026-12-23 — 모든 등록물: 위브 QR 양식 스티커(QR + 8자리 접근코드) */
+    btn.addEventListener('click', () => (window.QRSticker && QRSticker.forReg) ? QRSticker.forReg(sb, { id: btn.dataset.id, category: btn.dataset.cat }, 'save') : downloadQr(btn.dataset.name, btn.dataset.token));
   });
   container.querySelectorAll('.reg-car-buy').forEach((btn) => btn.addEventListener('click', () => carPass('reg', btn.dataset.id)));
   container.querySelectorAll('.reg-car-change').forEach((btn) => btn.addEventListener('click', () => {
@@ -2376,7 +2377,7 @@ async function loadMyRegistrations(userId){
     btn.addEventListener('click', () => { if (window.ParkingPlate) ParkingPlate.print({ token: btn.dataset.token }); });
   });
   container.querySelectorAll('.reg-qr-print').forEach((btn) => {
-    btn.addEventListener('click', () => (btn.dataset.cat === 'vehicle' && window.QRSticker) ? vehicleSticker(btn.dataset.id, btn.dataset.token, true) : openPrintModal(btn.dataset.id, btn.dataset.name, btn.dataset.token));
+    btn.addEventListener('click', () => (window.QRSticker && QRSticker.forReg) ? stickerPrintLogged(btn.dataset.id, btn.dataset.cat) : openPrintModal(btn.dataset.id, btn.dataset.name, btn.dataset.token));
   });
   container.querySelectorAll('.reg-qr-token').forEach((el) => {
     el.addEventListener('click', async () => {
@@ -2479,6 +2480,14 @@ async function vehicleSticker(regId, token, doPrint){
     } catch (e) { console.warn('[sticker] 기록 실패(인쇄는 계속)', e); }
     QRSticker.print(url);
   } else QRSticker.save(url, 'garimcall-qr-sticker.png');
+}
+/* 🔴 2026-12-23 — 인쇄 기록은 그대로 남기고(실패해도 인쇄는 함), 위브 QR 양식 스티커로 인쇄 */
+async function stickerPrintLogged(regId, cat){
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) await sb.from('qr_download_logs').insert({ registration_id: regId, user_id: session.user.id, label_size: 'code-sticker', point_transaction_id: null });
+  } catch (e) { console.warn('[sticker] 기록 실패(인쇄는 계속)', e); }
+  QRSticker.forReg(sb, { id: regId, category: cat }, 'print');
 }
 function downloadQr(name, token){
   if (!token) return;

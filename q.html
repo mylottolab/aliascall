@@ -165,7 +165,10 @@
       $('codeErr').textContent = T('이 코드로 등록된 QR을 찾지 못했어요. 숫자를 다시 확인해 주세요.', 'No QR found for this code. Please check the digits.');
       return;
     }
-    R = d; renderFound(); show('vFound');
+    R = d;
+    /* 2026-12-23 — 위브가 꺼져 있거나 AI 시간이 없으면 한 번 더 누를 것 없이 바로 예전 가림콜 연결 화면으로 */
+    if (!d.ai && !d.paused) { location.replace('aliascall_connect.html?t=' + encodeURIComponent(d.token) + (L === 'en' ? '&lang=en' : '')); return; }
+    renderFound(); show('vFound');
   }
   function renderFound(){
     var d = R, ic = PRE[d.preset] || CAT[d.category] || ['📍', 'QR', 'QR'];
