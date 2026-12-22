@@ -38,6 +38,22 @@ header a{ font-size:14px; color:var(--p); font-weight:800; text-decoration:none;
 .buy button small{ display:block; font-weight:700; font-size:12px; opacity:.75; margin-top:2px; }
 .msg{ border-radius:14px; padding:12px 14px; font-size:14.5px; line-height:1.55; font-weight:700; }
 .msg.ok{ background:rgba(31,138,131,.12); color:var(--ok); } .msg.err{ background:rgba(180,83,9,.12); color:var(--warn); } .msg.info{ background:var(--card); border:1px solid var(--line); color:var(--soft); }
+.inbox{ display:flex; align-items:center; gap:10px; width:100%; border:2px solid var(--p); background:var(--card); color:var(--ink); border-radius:16px; padding:14px 16px; font:inherit; font-size:18px; font-weight:900; cursor:pointer; text-align:left; }
+.inbox #inboxT{ flex:1; min-width:0; }
+.inbox .nb{ min-width:28px; height:28px; border-radius:14px; background:#D93A3A; color:#fff; font-size:15px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; padding:0 8px; }
+.inbox .car{ color:var(--p); font-size:16px; transition:transform .2s; }
+.inbox[aria-expanded="true"] .car{ transform:rotate(180deg); }
+.inpanel{ display:flex; flex-direction:column; gap:8px; margin-top:-6px; }
+.inrow{ display:flex; gap:10px; align-items:flex-start; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+.inrow.unread{ border-color:var(--p); box-shadow:0 0 0 1px var(--p) inset; }
+.inrow .t{ flex:1; min-width:0; }
+.inrow .h{ display:flex; gap:6px; align-items:center; font-size:13px; color:var(--soft); font-weight:700; }
+.inrow .h b{ color:var(--ink); font-size:14.5px; }
+.inrow .sm{ font-size:15px; line-height:1.5; margin-top:4px; font-weight:700; }
+.inrow .go{ color:var(--p); font-size:13px; font-weight:800; margin-top:4px; }
+.inrow .dot{ width:9px; height:9px; border-radius:50%; background:#D93A3A; margin-top:6px; flex-shrink:0; }
+.fl{ display:inline-block; font-size:11.5px; font-weight:800; border-radius:999px; padding:1px 8px; margin-right:4px; background:var(--chip); color:var(--p); }
+.fl.urgent{ background:rgba(217,58,58,.15); color:#D93A3A; }
 .sec{ font-size:13px; font-weight:800; color:var(--soft); letter-spacing:.04em; margin:6px 2px -4px; }
 .item{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:10px; }
 .row{ display:flex; align-items:center; gap:10px; }
@@ -87,6 +103,9 @@ details.set summary::-webkit-details-marker{ display:none; }
 <div class="wrap">
   <header><button type="button" id="back" aria-label="뒤로">←</button><h1 id="ttl">🤖 위브 QR</h1><a href="weve_qr_live.html" id="histLink">기록</a></header>
   <p class="intro" id="intro"></p>
+
+  <button type="button" class="inbox" id="inboxBtn" aria-expanded="false"><span id="inboxT">📋 위브가 받은 QR 현황</span><span class="nb" id="inboxN" hidden>0</span><span class="car" id="inboxCar">▾</span></button>
+  <div class="inpanel" id="inboxPanel" hidden></div>
 
   <div class="bal">
     <div class="l" id="balL">남은 위브 응대 시간</div>
@@ -190,7 +209,7 @@ async function load(){
   if (!s) { location.href = 'index.html?next=weve_qr.html'; return; }
   var r = await SB.rpc('weveqr_mine');
   if (r.error || !r.data || !r.data.ok) { $('list').innerHTML = '<div class="empty">' + esc(T('불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', 'Could not load. Please try again shortly.')) + '</div>'; return; }
-  DATA = r.data; paintBal(); paintList();
+  DATA = r.data; paintBal(); paintList(); loadInbox();
 }
 
 function itemHtml(it){
@@ -357,6 +376,47 @@ async function buy(code){
 $('b30').onclick = function(){ buy('weveqr30'); };
 $('b60').onclick = function(){ buy('weveqr60'); };
 $('back').onclick = function(){ if (history.length > 1) history.back(); else location.href = 'aliascall_my_account.html'; };
+
+/* ── 위브가 받은 QR 현황 (미확인 수 · 눌러서 요약 펼치기) ── */
+var INBOX = [], inboxOpen = false;
+var FLAG = { urgent: ['🚨 급함', '🚨 Urgent'], callback: ['📞 회신 요청', '📞 Call back'], booking: ['📅 예약', '📅 Booking'], spam: ['🚫 스팸', '🚫 Spam'] };
+function placeOf(regId){
+  var it = itemOf(regId); if (!it) return 'QR';
+  return (it.card && it.card.place) || it.title || it.search_key || 'QR';
+}
+function tmShort(t){ return new Date(t).toLocaleString(EN ? 'en-US' : 'ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+async function loadInbox(){
+  var r = await SB.from('weveqr_sessions').select('id, registration_id, state, started_at, ended_at, takeover_at, summary, flags, seen_at, transcript')
+    .order('started_at', { ascending: false }).limit(30);
+  INBOX = r.data || []; paintInbox();
+}
+function paintInbox(){
+  var unread = INBOX.filter(function(s){ return !s.seen_at; }).length;
+  $('inboxT').textContent = T('📋 위브가 받은 QR 현황', '📋 QR contacts Weve took');
+  $('inboxN').hidden = !unread; $('inboxN').textContent = unread > 99 ? '99+' : unread;
+  $('inboxBtn').setAttribute('aria-expanded', inboxOpen ? 'true' : 'false');
+  $('inboxPanel').hidden = !inboxOpen;
+  if (!inboxOpen) return;
+  if (!INBOX.length) { $('inboxPanel').innerHTML = '<div class="empty">' + esc(T('아직 위브 QR로 온 연락이 없어요.', 'No contacts through Weve QR yet.')) + '</div>'; return; }
+  $('inboxPanel').innerHTML = INBOX.map(function(s){
+    var live = !s.ended_at;
+    var tr = Array.isArray(s.transcript) ? s.transcript : [];
+    var lastCaller = tr.filter(function(m){ return m.r !== 'ai'; }).slice(-1)[0];
+    var sum = s.summary || (live ? T('지금 위브가 응대 중이에요', 'Weve is answering now') : (lastCaller ? '“' + lastCaller.t + '”' : T('대화 없이 끝났어요', 'Ended without a conversation')));
+    var st = live ? T('🟢 지금 응대 중', '🟢 Live now') : s.takeover_at ? T('직접 받음', 'You took it') : T('위브 응대', 'Weve answered');
+    var fl = (s.flags || []).map(function(f){ return '<span class="fl ' + f + '">' + esc((FLAG[f] || [f, f])[EN ? 1 : 0]) + '</span>'; }).join('');
+    return '<a class="inrow' + (s.seen_at ? '' : ' unread') + '" href="weve_qr_live.html?s=' + s.id + '">' + (s.seen_at ? '' : '<span class="dot"></span>') +
+      '<div class="t"><div class="h"><b>📍 ' + esc(placeOf(s.registration_id)) + '</b> · ' + esc(tmShort(s.started_at)) + ' · ' + esc(st) + '</div>' +
+      '<div class="sm">' + fl + esc(sum) + '</div><div class="go">' + esc(T('대화 전체 보기 ›', 'See full conversation ›')) + '</div></div></a>';
+  }).join('');
+}
+$('inboxBtn').onclick = function(){
+  inboxOpen = !inboxOpen; paintInbox();
+  if (inboxOpen) {
+    // 펼쳐서 요약을 봤으면 확인한 것으로 — 숫자는 다음에 열 때 줄어듭니다(지금 화면의 빨간 표시는 그대로 둠)
+    INBOX.filter(function(s){ return !s.seen_at && s.ended_at; }).forEach(function(s){ SB.rpc('weveqr_seen', { p_sid: s.id }); });
+  }
+};
 
 WQS.init({ sb: SB, fnBase: SUPABASE_URL + '/functions/v1', app: 'aliascall' });
 texts(); load();
