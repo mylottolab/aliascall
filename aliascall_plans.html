@@ -202,7 +202,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--coral); outline-o
       <div class="sect" style="font-size:16px;margin-top:4px;" data-i18n="gQ">무엇을 하고 싶으세요?</div>
       <div class="goals">
         <!-- 🔴 2026-12-23 용도별로 한 줄씩 — 이름 · 되는 것(✓) · 값. 흩어져 있던 상품(AI 시간 · 단골창구 · 회선번호)도 여기서 -->
-        <button type="button" class="goal" data-goal="car"><span class="gi">🚗</span><span class="gt"><b data-i18n="gCar">긴급 이용권 · 차량 등에 사용</b><span data-i18n-html="gCarD">✓ 번호판으로 찾아 전화 + 문자 연락<br>✓ 물건 · 소지품 QR 연락<br>✓ 1회용 임시연락처</span></span><span class="gp" data-i18n-html="gCarP">1년<br>2,200원</span></button>
+        <button type="button" class="goal" data-goal="car"><span class="gi">🚗</span><span class="gt"><b data-i18n="gCar">긴급 이용권 (주차 · 물품 · 각종 등록 시 사용)</b><span data-i18n-html="gCarD">✓ 번호판으로 찾아 전화 + 문자 연락<br>✓ 물건 · 소지품 QR 연락<br>✓ 1회용 임시연락처</span></span><span class="gp" data-i18n-html="gCarP">1년<br>2,200원</span></button>
         <button type="button" class="goal" data-goal="people"><span class="gi">💚</span><span class="gt"><b data-i18n="gPeople">정해진 사람과 번호 없이 대화 · 통화</b><span data-i18n-html="gPeopleD">✓ 2명 또는 4명 전용 회선<br>✓ 긴급 이용권 기능도 모두 포함</span></span><span class="gp" data-i18n-html="gPeopleP">3개월<br>9,900원~</span></button>
         <button type="button" class="goal" data-goal="biz"><span class="gi">💼</span><span class="gt"><b data-i18n="gBiz">손님 문의를 번호 없이 받기 · 업무용 프로</b><span data-i18n-html="gBizD">✓ 손님마다 방 따로 (50 · 100 · 150개)<br>✓ 공개 업체 목록 게재는 선택</span></span><span class="gp" data-i18n-html="gBizP">월<br>9,900원~</span></button>
         <a class="goal" href="dangol_owner.html" style="text-decoration:none;color:inherit"><span class="gi">🏪</span><span class="gt"><b data-i18n="gDangol">가게 문의 창구 하나만 · 단골창구</b><span data-i18n-html="gDangolD">✓ 손님이 번호 없이 묻고 통화<br>✓ 공지 · 자동 안내<br>✓ 처음 7일은 써 보고 결정</span></span><span class="gp" data-i18n-html="gDangolP">1년<br>9,900원~</span></a>
@@ -382,7 +382,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--coral); outline-o
 const I18N = {
   ko: {
     title:'이용권', sub:'번호를 드러내지 않고 연락하는 모든 기능이 이용권 하나에 들어 있습니다. 자동으로 다시 결제되지 않습니다.',
-    pEmg:'긴급 이용권 (차량 등에 사용)', pEmgPro:'Pro 긴급 이용권', iOcr:'📷 문자인식 무제한', dEmgPro:'기본형에 글자 찍어서 찾기(번호판 · 라벨 검색어)를 횟수 제한 없이. 주차 · 운전이 잦은 분께.', pBasic:'일반 이용권', pPrem:'프리미엄 이용권', won:'원', per12:'/ 12개월', fromPre:'', fromPost:'부터',
+    pEmg:'긴급 이용권 (주차 · 물품 · 각종 등록 시 사용)', pEmgPro:'Pro 긴급 이용권', iOcr:'📷 문자인식 무제한', dEmgPro:'기본형에 글자 찍어서 찾기(번호판 · 라벨 검색어)를 횟수 제한 없이. 주차 · 운전이 잦은 분께.', pBasic:'일반 이용권', pPrem:'프리미엄 이용권', won:'원', per12:'/ 12개월', fromPre:'', fromPost:'부터',
     i1:'🚗 차량 연락받기', i2:'🎒 물건 · 소지품 연락받기', i3:'📇 1회용 임시연락처', i4b:'👥 2인 전용 회선 · 3개월마다 5GB', i4p:'👨‍👩‍👧 4인 전용 회선 · 3개월마다 20GB',
     dEmg:'1년 동안 내 차량 · 물건 · 소지품이 모두 전화 + 문자로 연결됩니다. 1회용 임시연락처도 함께.',
     dBasic:'둘이서 쓰는 보안통신. 상대를 바꿀 수 있고, 암호화도 고를 수 있습니다.',
@@ -449,7 +449,7 @@ const I18N = {
     h4basic:'4인 회선은 프리미엄 이용권으로 연장해 주세요.', pickLine:'이어갈 회선을 골라주세요',
     secNo:'암호화 여부는 쓰던 회선을 이어가며 바꿀 수 없습니다. 암호화가 필요하면 새 대화 창구를 열어 같은 상대를 초대하세요.',
     gQ:'무엇을 하고 싶으세요?', gAll:'📋 전체 상품 한꺼번에 보기', gBack:'← 처음으로 (다른 것 고르기)',
-    gCar:'긴급 이용권 · 차량 등에 사용', gCarD:'✓ 번호판으로 찾아 전화 + 문자 연락<br>✓ 물건 · 소지품 QR 연락<br>✓ 1회용 임시연락처', gCarP:'1년<br>2,200원',
+    gCar:'긴급 이용권 (주차 · 물품 · 각종 등록 시 사용)', gCarD:'✓ 번호판으로 찾아 전화 + 문자 연락<br>✓ 물건 · 소지품 QR 연락<br>✓ 1회용 임시연락처', gCarP:'1년<br>2,200원',
     regIncl:'🎁 <b>알고 계셨나요?</b> 회선 이용권이나 긴급 이용권을 사시면, <b>그 기간 동안 차량 · 물건 등 내 등록물도 모두 전화 + 문자로 연결</b>됩니다. 등록용 이용권을 따로 사지 않으셔도 됩니다. (업무용 프로 구독 제외)',
     gDangol:'가게 문의 창구 하나만 · 단골창구', gDangolD:'✓ 손님이 번호 없이 묻고 통화<br>✓ 공지 · 자동 안내<br>✓ 처음 7일은 써 보고 결정', gDangolP:'1년<br>9,900원~',
     gAi:'AI 시간 · 통역과 위브 긴급응대', gAiD:'✓ 외국인과 실시간 통역<br>✓ 위브 QR에 AI 비서가 먼저 응대 · 두 곳에 함께 씁니다', gAiP:'30분 6,600원<br>60분 12,100원',
@@ -469,7 +469,7 @@ const I18N = {
   },
   en: {
     title:'Plans', sub:'Every number-free feature comes with one plan. It never renews automatically.',
-    pEmg:'Emergency pass (cars & more)', pEmgPro:'Emergency Pro', iOcr:'📷 Unlimited plate reading', dEmgPro:'The Emergency plan plus unlimited licence-plate photo search. For people who park and drive a lot.', pBasic:'Standard plan', pPrem:'Premium plan', won:' KRW', per12:'/ 12 months', fromPre:'from ', fromPost:'',
+    pEmg:'Emergency pass (parking · belongings · all registrations)', pEmgPro:'Emergency Pro', iOcr:'📷 Unlimited plate reading', dEmgPro:'The Emergency plan plus unlimited licence-plate photo search. For people who park and drive a lot.', pBasic:'Standard plan', pPrem:'Premium plan', won:' KRW', per12:'/ 12 months', fromPre:'from ', fromPost:'',
     i1:'🚗 Car contact', i2:'🎒 Belongings contact', i3:'📇 One-time card', i4b:'👥 2-person line · 5GB every 3 months', i4p:'👨‍👩‍👧 4-person line · 20GB every 3 months',
     dEmg:'For 1 year, your car and belongings all connect by call + message. One-time contact cards included.',
     dBasic:'Secure line for two. Change your partner anytime, encryption optional.',
@@ -536,7 +536,7 @@ const I18N = {
     h4basic:'Please extend 4-person lines with the Premium plan.', pickLine:'Choose a line to continue',
     secNo:'Encryption cannot be changed on an existing line. To use encryption, open a new line and invite the same person.',
     gQ:'What would you like to do?', gAll:'📋 See every plan at once', gBack:'← Start over (choose something else)',
-    gCar:'Emergency pass · for cars and more', gCarD:'✓ Found by plate, call + message<br>✓ QR on belongings<br>✓ One-time contact card', gCarP:'1 year<br>2,200 KRW',
+    gCar:'Emergency pass (parking · belongings · all registrations)', gCarD:'✓ Found by plate, call + message<br>✓ QR on belongings<br>✓ One-time contact card', gCarP:'1 year<br>2,200 KRW',
     regIncl:'🎁 <b>Did you know?</b> With a line pass or an emergency pass, <b>all your registrations (car, belongings…) also connect by call + message for that period</b>. No separate registration pass needed. (Business Pro excluded)',
     gDangol:'Just a shop inquiry desk · Dangol desk', gDangolD:'✓ Customers ask and call without numbers<br>✓ Notices · auto replies<br>✓ Try it for the first 7 days', gDangolP:'1 year<br>from 9,900 KRW',
     gAi:'AI time · interpreting and Weve answering', gAiD:'✓ Live interpreting with foreigners<br>✓ Weve AI answers your Weve QR first · one balance for both', gAiP:'30 min 6,600 KRW<br>60 min 12,100 KRW',
