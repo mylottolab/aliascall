@@ -48,7 +48,7 @@
     typeIt:    ['예: 12가3456', 'e.g. 12가3456'],
     close:     ['닫기', 'Close'],
     rawText:   ['읽은 글자 전체:', 'All text read:'],
-    proOn:     ['📷 Pro · 번호판 인식 무제한', '📷 Pro · unlimited plate reading'],
+    proOn:     ['📷 번호판 인식 무제한', '📷 Unlimited plate reading'],
     getPro:    ['Pro 긴급 이용권으로 무제한 (5,500원 / 12개월)', 'Unlimited with Emergency Pro (KRW 5,500 / 12 months)'],
   };
   function en(){ try { if (C.lang) return C.lang() === 'en'; } catch (e) {} try { return localStorage.getItem('aliascall_lang') === 'en'; } catch (e) { return false; } }
@@ -402,8 +402,7 @@
         if (r.limit) {
           u.res.innerHTML = '<div class="h">' + esc(t('limit', { m: lim })) + '</div>' +
             '<input type="text" inputmode="text" placeholder="' + esc(t('typeIt')) + '">' +
-            '<div class="b"><button type="button" class="go">' + esc(t('search')) + '</button></div>' +
-            '<div class="alt" style="justify-content:center;margin-top:10px"><button type="button" class="pro">' + esc(t('getPro')) + '</button></div>';
+            '<div class="b"><button type="button" class="go">' + esc(t('search')) + '</button></div>' ;   // 🔴 2026-12-23 Pro 긴급 판매 중지 — 무제한 권유 단추를 뺍니다
         } else {
           var ps = r.plates || [];
           var isW = false;

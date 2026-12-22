@@ -201,11 +201,13 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--coral); outline-o
     <div id="goalBox">
       <div class="sect" style="font-size:16px;margin-top:4px;" data-i18n="gQ">무엇을 하고 싶으세요?</div>
       <div class="goals">
-        <button type="button" class="goal" data-goal="car"><span class="gi">🚗</span><span class="gt"><b data-i18n="gCar">차 · 소지품에 QR(또는 등록한 검색어)을 붙여 연락받기</b><span data-i18n="gCarD">주차 · 분실물 연락을 번호 없이. 차량은 등록만 하면 번호판으로 찾아요</span></span><span class="gp" data-i18n-html="gCarP">기본형 연 2,200원<br>문자인식 무제한 연 5,500원</span></button>
-        <!-- 🔴 2026-11-12 차량 이용권(바로카와 같은 규칙) — 차 한 대에 붙이는 상품이라 마이페이지 차량 카드에서 삽니다 -->
-        <a class="goal" href="aliascall_my_account.html?carpass=1" style="text-decoration:none;color:inherit"><span class="gi">🎫</span><span class="gt"><b data-i18n="gCarPass">차 한 대만 · 차량 이용권</b><span data-i18n="gCarPassD">한 번 결제 · 월 요금 없음 · 차를 바꿀 때까지 전화 + 문자. 번호 변경 2,500원 · 처분은 무료</span></span><span class="gp" data-i18n="gCarPassP">2,500원</span></a>
-        <button type="button" class="goal" data-goal="people"><span class="gi">💚</span><span class="gt"><b data-i18n="gPeople">정해진 사람과 번호 없이 대화 · 통화</b><span data-i18n="gPeopleD">연인 · 가족 · 친구 · 비서 · 거래처. 긴급 기능도 함께 들어 있어요</span></span><span class="gp" data-i18n="gPeopleP">3개월 9,900원~</span></button>
-        <button type="button" class="goal" data-goal="biz"><span class="gi">💼</span><span class="gt"><b data-i18n="gBiz">손님 문의를 번호 없이 받기</b><span data-i18n="gBizD">가게 · 사무소 · 병원 · 상담 창구. 손님마다 방을 따로</span></span><span class="gp" data-i18n="gBizP">월 9,900원~</span></button>
+        <!-- 🔴 2026-12-23 용도별로 한 줄씩 — 이름 · 되는 것(✓) · 값. 흩어져 있던 상품(AI 시간 · 단골창구 · 회선번호)도 여기서 -->
+        <button type="button" class="goal" data-goal="car"><span class="gi">🚗</span><span class="gt"><b data-i18n="gCar">긴급 이용권 · 차량 등에 사용</b><span data-i18n-html="gCarD">✓ 번호판으로 찾아 전화 + 문자 연락<br>✓ 물건 · 소지품 QR 연락<br>✓ 1회용 임시연락처</span></span><span class="gp" data-i18n-html="gCarP">1년<br>2,200원</span></button>
+        <button type="button" class="goal" data-goal="people"><span class="gi">💚</span><span class="gt"><b data-i18n="gPeople">정해진 사람과 번호 없이 대화 · 통화</b><span data-i18n-html="gPeopleD">✓ 2명 또는 4명 전용 회선<br>✓ 긴급 이용권 기능도 모두 포함</span></span><span class="gp" data-i18n-html="gPeopleP">3개월<br>9,900원~</span></button>
+        <button type="button" class="goal" data-goal="biz"><span class="gi">💼</span><span class="gt"><b data-i18n="gBiz">손님 문의를 번호 없이 받기 · 업무용 프로</b><span data-i18n-html="gBizD">✓ 손님마다 방 따로 (50 · 100 · 150개)<br>✓ 공개 업체 목록 게재는 선택</span></span><span class="gp" data-i18n-html="gBizP">월<br>9,900원~</span></button>
+        <a class="goal" href="dangol_owner.html" style="text-decoration:none;color:inherit"><span class="gi">🏪</span><span class="gt"><b data-i18n="gDangol">가게 문의 창구 하나만 · 단골창구</b><span data-i18n-html="gDangolD">✓ 손님이 번호 없이 묻고 통화<br>✓ 공지 · 자동 안내<br>✓ 처음 7일은 써 보고 결정</span></span><span class="gp" data-i18n-html="gDangolP">1년<br>9,900원~</span></a>
+        <a class="goal" href="interp_buy.html" style="text-decoration:none;color:inherit"><span class="gi">🤖</span><span class="gt"><b data-i18n="gAi">AI 시간 · 통역과 위브 긴급응대</b><span data-i18n-html="gAiD">✓ 외국인과 실시간 통역<br>✓ 위브 QR에 AI 비서가 먼저 응대 · 두 곳에 함께 씁니다</span></span><span class="gp" data-i18n-html="gAiP">30분 6,600원<br>60분 12,100원</span></a>
+        <a class="goal" href="aliascall_numbers.html" style="text-decoration:none;color:inherit"><span class="gi">🔢</span><span class="gt"><b data-i18n="gNum">기억하기 쉬운 회선번호</b><span data-i18n-html="gNumD">✓ 쓰고 있는 회선에 좋은 번호 붙이기</span></span><span class="gp" data-i18n-html="gNumP">11,000원~</span></a>
         <button type="button" class="goal" data-goal="more"><span class="gi">➕</span><span class="gt"><b data-i18n="gMore">쓰던 것 늘리기</b><span data-i18n="gMoreD">기간 연장 · 4인으로 올리기 · 사용량 더하기</span></span><span class="gp"></span></button>
       </div>
       <button type="button" class="goal-all" id="goalAll" data-i18n="gAll">📋 전체 상품 한꺼번에 보기</button>
@@ -221,12 +223,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--coral); outline-o
       <div class="inc"><span data-i18n="i1">① 긴급등록</span><span data-i18n="i2">② 긴급연락</span><span data-i18n="i3">③ 임시연락처</span></div>
       <div class="ds" data-i18n="dEmg">차량 · 소지품 QR과 1회용 임시연락처를 쓰시는 분께.</div>
     </button>
-    <!-- 🔴 2026-10-09 — Pro 긴급: 긴급 이용권 + 번호판 글자 인식 무제한 -->
-    <button type="button" class="plan" data-plan="emergency_pro" data-goal="car more">
-      <div class="row"><span class="nm" data-i18n="pEmgPro">Pro 긴급 이용권</span><span class="pr">5,500<small data-i18n="won">원</small> <small data-i18n="per12">/ 12개월</small></span></div>
-      <div class="inc"><span data-i18n="i1">① 긴급등록</span><span data-i18n="i2">② 긴급연락</span><span data-i18n="i3">③ 임시연락처</span><span class="x" data-i18n="iOcr">📷 번호판 인식 무제한</span></div>
-      <div class="ds" data-i18n="dEmgPro">긴급 이용권에 번호판 찍어서 찾기를 횟수 제한 없이. 주차 · 운전이 잦은 분께.</div>
-    </button>
+    <!-- 🔴 2026-12-23 Pro 긴급(5,500)은 판매 중지 — 차량 상품은 긴급 이용권 2,200원 하나로 통일. 이미 산 분은 남은 기간 그대로 -->
     <button type="button" class="plan" data-plan="basic" data-goal="people more">
       <div class="row"><span class="nm" data-i18n="pBasic">일반 이용권</span><span class="pr"><small data-i18n="fromPre"></small>9,900<small data-i18n="won">원</small><small data-i18n="fromPost">부터</small></span></div>
       <div class="inc"><span data-i18n="i1">① 긴급등록</span><span data-i18n="i2">② 긴급연락</span><span data-i18n="i3">③ 임시연락처</span><span class="x" data-i18n="i4b">④ 2인 회선 · 3개월마다 5GB</span></div>
@@ -385,9 +382,9 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--coral); outline-o
 const I18N = {
   ko: {
     title:'이용권', sub:'번호를 드러내지 않고 연락하는 모든 기능이 이용권 하나에 들어 있습니다. 자동으로 다시 결제되지 않습니다.',
-    pEmg:'긴급 이용권', pEmgPro:'Pro 긴급 이용권', iOcr:'📷 문자인식 무제한', dEmgPro:'기본형에 글자 찍어서 찾기(번호판 · 라벨 검색어)를 횟수 제한 없이. 주차 · 운전이 잦은 분께.', pBasic:'일반 이용권', pPrem:'프리미엄 이용권', won:'원', per12:'/ 12개월', fromPre:'', fromPost:'부터',
-    i1:'① 긴급등록', i2:'② 긴급연락', i3:'③ 임시연락처', i4b:'④ 2인 회선 · 3개월마다 5GB', i4p:'④ 4인 회선 · 3개월마다 20GB',
-    dEmg:'차량 등록 · 소지품 QR이나 라벨 검색어 · 1회용 임시연락처.',
+    pEmg:'긴급 이용권 (차량 등에 사용)', pEmgPro:'Pro 긴급 이용권', iOcr:'📷 문자인식 무제한', dEmgPro:'기본형에 글자 찍어서 찾기(번호판 · 라벨 검색어)를 횟수 제한 없이. 주차 · 운전이 잦은 분께.', pBasic:'일반 이용권', pPrem:'프리미엄 이용권', won:'원', per12:'/ 12개월', fromPre:'', fromPost:'부터',
+    i1:'🚗 차량 연락받기', i2:'🎒 물건 · 소지품 연락받기', i3:'📇 1회용 임시연락처', i4b:'👥 2인 전용 회선 · 3개월마다 5GB', i4p:'👨‍👩‍👧 4인 전용 회선 · 3개월마다 20GB',
+    dEmg:'1년 동안 내 차량 · 물건 · 소지품이 모두 전화 + 문자로 연결됩니다. 1회용 임시연락처도 함께.',
     dBasic:'둘이서 쓰는 보안통신. 상대를 바꿀 수 있고, 암호화도 고를 수 있습니다.',
     dPrem:'가족 · 친한 친구 · 작은 팀까지 네 명이 함께 쓰는 보안통신.',
     sDur:'기간', sOpt:'회선 설정', m:'{n}개월', real:'실제 {n}개월', best:'가장 알뜰',
@@ -452,13 +449,15 @@ const I18N = {
     h4basic:'4인 회선은 프리미엄 이용권으로 연장해 주세요.', pickLine:'이어갈 회선을 골라주세요',
     secNo:'암호화 여부는 쓰던 회선을 이어가며 바꿀 수 없습니다. 암호화가 필요하면 새 대화 창구를 열어 같은 상대를 초대하세요.',
     gQ:'무엇을 하고 싶으세요?', gAll:'📋 전체 상품 한꺼번에 보기', gBack:'← 처음으로 (다른 것 고르기)',
-    gCar:'차 · 소지품에 QR(또는 등록한 검색어)을 붙여 연락받기', gCarD:'주차 · 분실물 연락을 번호 없이. 차량은 등록만 하면 번호판으로 찾아요', gCarP:'기본형 연 2,200원<br>문자인식 무제한 연 5,500원',
+    gCar:'긴급 이용권 · 차량 등에 사용', gCarD:'✓ 번호판으로 찾아 전화 + 문자 연락<br>✓ 물건 · 소지품 QR 연락<br>✓ 1회용 임시연락처', gCarP:'1년<br>2,200원',
     regIncl:'🎁 <b>알고 계셨나요?</b> 회선 이용권이나 긴급 이용권을 사시면, <b>그 기간 동안 차량 · 물건 등 내 등록물도 모두 전화 + 문자로 연결</b>됩니다. 등록용 이용권을 따로 사지 않으셔도 됩니다. (업무용 프로 구독 제외)',
-    gCarPass:'차 한 대만 · 차량 이용권', gCarPassD:'한 번 결제 · 월 요금 없음 · 차를 바꿀 때까지 전화 + 문자. 번호 변경 2,500원 · 처분은 무료', gCarPassP:'2,500원',
-    gPeople:'정해진 사람과 번호 없이 대화 · 통화', gPeopleD:'연인 · 가족 · 친구 · 비서 · 거래처. 긴급 기능도 함께 들어 있어요', gPeopleP:'3개월 9,900원~',
-    gBiz:'손님 문의를 번호 없이 받기', gBizD:'가게 · 사무소 · 병원 · 상담 창구. 손님마다 방을 따로', gBizP:'월 9,900원~',
+    gDangol:'가게 문의 창구 하나만 · 단골창구', gDangolD:'✓ 손님이 번호 없이 묻고 통화<br>✓ 공지 · 자동 안내<br>✓ 처음 7일은 써 보고 결정', gDangolP:'1년<br>9,900원~',
+    gAi:'AI 시간 · 통역과 위브 긴급응대', gAiD:'✓ 외국인과 실시간 통역<br>✓ 위브 QR에 AI 비서가 먼저 응대 · 두 곳에 함께 씁니다', gAiP:'30분 6,600원<br>60분 12,100원',
+    gNum:'기억하기 쉬운 회선번호', gNumD:'✓ 쓰고 있는 회선에 좋은 번호 붙이기', gNumP:'11,000원~',
+    gPeople:'정해진 사람과 번호 없이 대화 · 통화', gPeopleD:'✓ 2명 또는 4명 전용 회선<br>✓ 긴급 이용권 기능도 모두 포함', gPeopleP:'3개월<br>9,900원~',
+    gBiz:'손님 문의를 번호 없이 받기 · 업무용 프로', gBizD:'✓ 손님마다 방 따로 (50 · 100 · 150개)<br>✓ 공개 업체 목록 게재는 선택', gBizP:'월<br>9,900원~',
     gMore:'쓰던 것 늘리기', gMoreD:'기간 연장 · 4인으로 올리기 · 사용량 더하기',
-    nCar:'🚗 <b>차량은 등록만 하면 됩니다.</b> 누구든 번호판으로 찾아 번호 없이 연락할 수 있어요. 따로 붙일 것이 없습니다.<br>🎒 <b>소지품</b>에는 QR을 인쇄해 붙이거나, <b>ALIAS CALL 라벨에 등록한 검색어를 손글씨로 몇 자</b>(예: PRADA A77) 적어 붙이면 됩니다. 찾는 사람은 그 글자를 찍거나 입력해 연락합니다.<br>🛒 <b>ALIAS CALL 라벨과 QR 인쇄면 보호필름은 온라인에서 판매 중입니다.</b> <a href="https://www.coupang.com/vp/products/7325446364?itemId=18796426120&amp;vendorItemId=85927398587&amp;q=aliascall.com&amp;searchId=d15f885f246538&amp;sourceType=search&amp;rank=6&amp;itemsCount=55&amp;searchRank=6&amp;traceId=mvhyxkq" target="_blank" rel="noopener" style="color:#8E4A0E;font-weight:800;">쿠팡에서 사기 ›</a><br>💳 <b>기본형</b> 연 2,200원 · 글자를 찍어 찾기를 자주 하시면 <b>문자인식 무제한</b> 연 5,500원.<br>💡 이미 회선 이용권(일반 · 프리미엄)이 있으면 긴급 기능이 들어 있어 따로 사지 않으셔도 됩니다.',
+    nCar:'<b>✓ 긴급 이용권 하나로 1년 동안 되는 것</b><br>✓ <b>차량</b> — 등록만 하면 누구든 번호판으로 찾아 번호 없이 전화 + 문자 연락<br>✓ <b>물건 · 소지품</b> — QR 스티커를 붙이거나 ALIAS CALL 라벨에 검색어를 몇 자(예: PRADA A77) 적어 붙이면 연락<br>✓ <b>1회용 임시연락처</b><br><span style="color:#7A5A20">✗ 정해진 사람과 계속 대화하려면 → 💚 회선 이용권 <br>✗ AI 비서가 먼저 받게 하려면 → 🤖 AI 시간</span><br>🛒 ALIAS CALL 라벨 · QR 보호필름 <a href="https://www.coupang.com/vp/products/7325446364?itemId=18796426120&amp;vendorItemId=85927398587&amp;q=aliascall.com&amp;searchId=d15f885f246538&amp;sourceType=search&amp;rank=6&amp;itemsCount=55&amp;searchRank=6&amp;traceId=mvhyxkq" target="_blank" rel="noopener" style="color:#8E4A0E;font-weight:800;">쿠팡에서 사기 ›</a><br>💡 회선 이용권(일반 · 프리미엄)이 있으면 이 기능이 들어 있어 따로 사지 않으셔도 됩니다.',
     nPeople:'💚 <b>회선 이용권에는 긴급 기능(QR 긴급등록 · 긴급연락 · 임시연락처)이 모두 들어 있어요.</b> 긴급 이용권은 따로 사지 않으셔도 됩니다.<br>💡 상대가 이미 회선을 열어 초대했다면 사지 않아도 됩니다. 회선은 여는 사람만 결제합니다.',
     nBiz:'💼 손님마다 방을 따로 열어 번호 없이 대화합니다. <b>방이 몇 개 필요한지</b>로 고르세요 — 50 · 100 · 150개.<br>📣 공개 업체 목록에 올리고 싶으면 프로를 먼저 산 뒤 <b>공개 업체 목록 게재</b>를 더하세요.',
     nMore:'➕ <b>회선 연장:</b> 쓰던 회선 인원에 맞는 이용권을 고르고 [지금 대화 이어가기]를 누르세요. 2인 회선에서 프리미엄을 고르면 4인으로 올라갑니다.<br><b>프로 · 긴급 연장:</b> 같은 상품을 다시 사면 남은 기간 뒤에 이어 붙습니다.<br><b>사용량이 모자라면:</b> 추가 사용량 1GB.',
@@ -470,9 +469,9 @@ const I18N = {
   },
   en: {
     title:'Plans', sub:'Every number-free feature comes with one plan. It never renews automatically.',
-    pEmg:'Emergency plan', pEmgPro:'Emergency Pro', iOcr:'📷 Unlimited plate reading', dEmgPro:'The Emergency plan plus unlimited licence-plate photo search. For people who park and drive a lot.', pBasic:'Standard plan', pPrem:'Premium plan', won:' KRW', per12:'/ 12 months', fromPre:'from ', fromPost:'',
-    i1:'① Register', i2:'② Contact', i3:'③ One-time card', i4b:'④ 2-person line · 5GB every 3 months', i4p:'④ 4-person line · 20GB every 3 months',
-    dEmg:'For item QR codes and one-time contact cards.',
+    pEmg:'Emergency pass (cars & more)', pEmgPro:'Emergency Pro', iOcr:'📷 Unlimited plate reading', dEmgPro:'The Emergency plan plus unlimited licence-plate photo search. For people who park and drive a lot.', pBasic:'Standard plan', pPrem:'Premium plan', won:' KRW', per12:'/ 12 months', fromPre:'from ', fromPost:'',
+    i1:'🚗 Car contact', i2:'🎒 Belongings contact', i3:'📇 One-time card', i4b:'👥 2-person line · 5GB every 3 months', i4p:'👨‍👩‍👧 4-person line · 20GB every 3 months',
+    dEmg:'For 1 year, your car and belongings all connect by call + message. One-time contact cards included.',
     dBasic:'Secure line for two. Change your partner anytime, encryption optional.',
     dPrem:'Secure line for up to four — family, close friends or a small team.',
     sDur:'Duration', sOpt:'Line settings', m:'{n} months', real:'{n} months total', best:'Best value',
@@ -537,13 +536,15 @@ const I18N = {
     h4basic:'Please extend 4-person lines with the Premium plan.', pickLine:'Choose a line to continue',
     secNo:'Encryption cannot be changed on an existing line. To use encryption, open a new line and invite the same person.',
     gQ:'What would you like to do?', gAll:'📋 See every plan at once', gBack:'← Start over (choose something else)',
-    gCar:'Get contacted through a QR (or a registered keyword) on your car or belongings', gCarD:'Parking and lost-item contact without your number. Cars only need registering — found by plate', gCarP:'Basic 2,200 KRW / yr<br>Unlimited text scan 5,500 KRW / yr',
+    gCar:'Emergency pass · for cars and more', gCarD:'✓ Found by plate, call + message<br>✓ QR on belongings<br>✓ One-time contact card', gCarP:'1 year<br>2,200 KRW',
     regIncl:'🎁 <b>Did you know?</b> With a line pass or an emergency pass, <b>all your registrations (car, belongings…) also connect by call + message for that period</b>. No separate registration pass needed. (Business Pro excluded)',
-    gCarPass:'One car only · Car pass', gCarPassD:'Pay once · no monthly fee · calls + messages until you change the car. Plate change 2,500 KRW · removal free', gCarPassP:'2,500 KRW',
-    gPeople:'Talk and call certain people without numbers', gPeopleD:'Partner · family · friends · assistant · client. Emergency features included', gPeopleP:'from 9,900 KRW / 3 mo',
-    gBiz:'Take customer inquiries without a number', gBizD:'Shops · offices · clinics · help desks. One room per customer', gBizP:'from 9,900 KRW / mo',
+    gDangol:'Just a shop inquiry desk · Dangol desk', gDangolD:'✓ Customers ask and call without numbers<br>✓ Notices · auto replies<br>✓ Try it for the first 7 days', gDangolP:'1 year<br>from 9,900 KRW',
+    gAi:'AI time · interpreting and Weve answering', gAiD:'✓ Live interpreting with foreigners<br>✓ Weve AI answers your Weve QR first · one balance for both', gAiP:'30 min 6,600 KRW<br>60 min 12,100 KRW',
+    gNum:'Easy-to-remember line number', gNumD:'✓ Put a nice number on a line you use', gNumP:'from 11,000 KRW',
+    gPeople:'Talk and call certain people without numbers', gPeopleD:'✓ Private line for 2 or 4 people<br>✓ Every emergency pass feature included', gPeopleP:'3 months<br>from 9,900 KRW',
+    gBiz:'Take customer inquiries without a number · Business Pro', gBizD:'✓ One room per customer (50 · 100 · 150)<br>✓ Public directory listing optional', gBizP:'per month<br>from 9,900 KRW',
     gMore:'Extend what you have', gMoreD:'Extend · upgrade to 4 people · add usage',
-    nCar:'🚗 <b>Cars only need to be registered.</b> Anyone can find you by plate and reach you without a number — nothing to stick on.<br>🎒 For <b>belongings</b>, print a QR, or simply <b>hand-write your registered keyword on an ALIAS CALL label</b> (e.g. PRADA A77). The finder scans or types it to reach you.<br>🛒 <b>ALIAS CALL labels and protective film for printed QR codes are sold online.</b> <a href="https://www.coupang.com/vp/products/7325446364?itemId=18796426120&amp;vendorItemId=85927398587&amp;q=aliascall.com&amp;searchId=d15f885f246538&amp;sourceType=search&amp;rank=6&amp;itemsCount=55&amp;searchRank=6&amp;traceId=mvhyxkq" target="_blank" rel="noopener" style="color:#8E4A0E;font-weight:800;">Buy on Coupang ›</a><br>💳 <b>Basic</b> 2,200 KRW / yr · if you often search by scanning text, choose <b>Unlimited text scan</b> 5,500 KRW / yr.<br>💡 Line plans (Standard · Premium) already include emergency features — no need to buy this separately.',
+    nCar:'<b>✓ What one emergency pass covers for a year</b><br>✓ <b>Car</b> — once registered, anyone can find it by plate and call + message you without your number<br>✓ <b>Belongings</b> — stick on a QR sticker, or write your keyword on an ALIAS CALL label (e.g. PRADA A77)<br>✓ <b>One-time contact card</b><br><span style="color:#7A5A20">✗ Ongoing chats with certain people → 💚 line pass<br>✗ AI answering first → 🤖 AI time</span><br>🛒 ALIAS CALL labels · QR film <a href="https://www.coupang.com/vp/products/7325446364?itemId=18796426120&amp;vendorItemId=85927398587&amp;q=aliascall.com&amp;searchId=d15f885f246538&amp;sourceType=search&amp;rank=6&amp;itemsCount=55&amp;searchRank=6&amp;traceId=mvhyxkq" target="_blank" rel="noopener" style="color:#8E4A0E;font-weight:800;">Buy on Coupang ›</a><br>💡 Line passes (Standard · Premium) already include this — no need to buy it separately.',
     nPeople:'💚 <b>Line plans include every emergency feature (QR register · emergency contact · one-time cards).</b> You do not need a separate Emergency plan.<br>💡 If someone already invited you to their line, you do not need to buy one — only the person who opens it pays.',
     nBiz:'💼 Open a separate room for each customer. <b>Choose by how many rooms you need</b> — 50 · 100 · 150.<br>📣 To appear in the public directory, buy a Pro plan first, then add <b>Public business listing</b>.',
     nMore:'➕ <b>Extend a line:</b> pick the plan that matches its size and tap [Continue a conversation]. Choosing Premium on a 2-person line upgrades it to 4.<br><b>Pro · Emergency:</b> buying the same plan again adds time after what is left.<br><b>Out of data?</b> Add 1GB of extra usage.',
@@ -992,7 +993,7 @@ document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('cli
     } catch (e) {}
   }
   const qs = new URLSearchParams(location.search);
-  const want = qs.get('plan');
+  const want = qs.get('plan') === 'emergency_pro' ? 'emergency' : qs.get('plan');
   if (want && CATALOG[want]) { plan = want; const c = CATALOG[plan]; dur = c.durs.find((d) => d.best) || c.durs[0]; goal = goalOf(want); }
   if (qs.get('goal') && ['car', 'people', 'biz', 'more', 'all'].indexOf(qs.get('goal')) >= 0) goal = qs.get('goal');
   if (plan === 'usage' || qs.get('usage') || qs.get('usagePro')) goal = goal || 'more';
