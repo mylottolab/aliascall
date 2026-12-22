@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6A3D9A">
+<title>위브 QR · 가림콜</title>
+<!-- =====================================================================
+  위브 QR — 주인 화면 (2026-12-22 신설)
+  · 내 등록물(차량 · 반려동물 · 물건 …)과 새 「장소 QR」(현관 · 가게 · 자리 · 행사)에 위브를 붙입니다
+  · QR마다: 위브 켜기 · 묶음(현관/차량/가게/…) · 이름 · 첫마디 · 알려 줄 것 · 물어볼 것 · 마무리 · 조용한 시간 · 잠시 멈춤
+  · 스티커: QR(https://aliascall.com/q.html?c=코드) + 같은 8자리 코드 숫자 + garimcall.com/q 안내
+  · 이용권: aliascall_weveqr30 · aliascall_weveqr60 (weveqr-verify 가 확인)
+  · 실시간 자막 · 가로채기 · 기록: weve_qr_live.html
+  · 서버: baroka/sql/64_weve_qr.sql
+===================================================================== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="weve_qr_store.js?v=20261222a"></script>
+<style>
+:root{ --bg:#F6F3FA; --card:#FFFFFF; --ink:#1D1B22; --soft:#5F5A6B; --line:#E3DCEF; --p:#6A3D9A; --p2:#8A5CC0; --ok:#1F8A83; --warn:#B45309; --bad:#D93A3A; --chip:#EFE8F8; }
+@media (prefers-color-scheme: dark){ :root{ --bg:#141019; --card:#1F1A27; --ink:#F2EEF8; --soft:#ABA3BA; --line:rgba(255,255,255,.12); --p:#B68AE6; --p2:#C9A6F0; --ok:#3CC2B9; --warn:#F2A33A; --chip:rgba(182,138,230,.16); } .btns .pri{ color:#1D1230 !important; } }
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body{ margin:0; word-break:keep-all; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  padding:calc(14px + max(env(safe-area-inset-top,0px), 28px)) max(16px, env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px)); }
+.wrap{ max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+header{ display:flex; align-items:center; gap:10px; }
+header button{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:10px 14px; font-size:17px; cursor:pointer; }
+header h1{ margin:0; font-size:22px; flex:1; }
+header a{ font-size:14px; color:var(--p); font-weight:800; text-decoration:none; }
+.intro{ font-size:14px; color:var(--soft); line-height:1.6; margin:0; }
+.bal{ background:linear-gradient(135deg,#7B4BB0,#4E2A7A); color:#fff; border-radius:18px; padding:18px 20px; }
+.bal .l{ font-size:14px; opacity:.85; font-weight:700; }
+.bal .v{ font-size:32px; font-weight:900; margin-top:2px; }
+.bal .s{ font-size:13px; opacity:.88; margin-top:6px; line-height:1.5; }
+.buy{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.buy button{ border:0; border-radius:12px; padding:12px 8px; font:inherit; font-weight:800; font-size:15px; background:#fff; color:#4E2A7A; cursor:pointer; }
+.buy button small{ display:block; font-weight:700; font-size:12px; opacity:.75; margin-top:2px; }
+.msg{ border-radius:14px; padding:12px 14px; font-size:14.5px; line-height:1.55; font-weight:700; }
+.msg.ok{ background:rgba(31,138,131,.12); color:var(--ok); } .msg.err{ background:rgba(180,83,9,.12); color:var(--warn); } .msg.info{ background:var(--card); border:1px solid var(--line); color:var(--soft); }
+.sec{ font-size:13px; font-weight:800; color:var(--soft); letter-spacing:.04em; margin:6px 2px -4px; }
+.item{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.row{ display:flex; align-items:center; gap:10px; }
+.ic{ width:42px; height:42px; border-radius:12px; background:var(--chip); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.nm{ flex:1; min-width:0; }
+.nm b{ display:block; font-size:16.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nm span{ display:block; font-size:12.5px; color:var(--soft); margin-top:1px; }
+.sw{ position:relative; width:52px; height:30px; flex-shrink:0; }
+.sw input{ opacity:0; width:0; height:0; }
+.sw i{ position:absolute; inset:0; background:#cfc8da; border-radius:30px; transition:.2s; cursor:pointer; }
+.sw i::before{ content:""; position:absolute; width:24px; height:24px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+.sw input:checked + i{ background:var(--p); } .sw input:checked + i::before{ transform:translateX(22px); }
+.code{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:var(--chip); border-radius:12px; padding:10px 12px; }
+.code b{ font-size:20px; letter-spacing:2px; font-variant-numeric:tabular-nums; }
+.code span{ font-size:12.5px; color:var(--soft); flex:1; min-width:120px; }
+.btns{ display:flex; gap:8px; flex-wrap:wrap; }
+.btns button, .btns a{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:11px; padding:9px 12px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; text-decoration:none; }
+.btns .pri{ background:var(--p); color:#fff; border-color:var(--p); }
+details.set{ border-top:1px dashed var(--line); padding-top:8px; }
+details.set summary{ cursor:pointer; font-weight:800; font-size:14.5px; color:var(--p); list-style:none; }
+details.set summary::-webkit-details-marker{ display:none; }
+.f{ display:flex; flex-direction:column; gap:4px; margin-top:10px; }
+.f label{ font-size:13px; font-weight:800; color:var(--soft); }
+.f input, .f select, .f textarea{ font:inherit; font-size:15px; padding:10px 12px; border:1px solid var(--line); border-radius:11px; background:var(--bg); color:var(--ink); min-width:0; width:100%; }
+.f textarea{ min-height:64px; resize:vertical; }
+.f small{ font-size:12px; color:var(--soft); }
+.two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.chk{ display:flex; align-items:center; gap:8px; font-size:14.5px; margin-top:10px; }
+.new{ background:var(--card); border:2px dashed var(--line); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.new h3{ margin:0; font-size:16px; }
+.presets{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.presets button{ border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:12px; padding:10px 4px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.presets button.on{ border-color:var(--p); background:var(--chip); color:var(--p); }
+.presets button i{ font-style:normal; font-size:22px; }
+.empty{ color:var(--soft); font-size:14px; text-align:center; padding:8px; }
+.recent{ font-size:13px; color:var(--p); font-weight:800; text-decoration:none; }
+#stArea{ display:none; }
+@media print{ @page{ size:A4; margin:12mm } body.st-printing > *{ display:none !important } body.st-printing > #stArea{ display:block !important }
+  #stArea .g{ display:grid; grid-template-columns:repeat(2,60mm); gap:12mm; justify-content:center; margin-top:16mm }
+  #stArea img{ width:60mm; height:auto; display:block; outline:0.2mm dashed #bbb; outline-offset:2mm }
+  #stArea p{ font:12px sans-serif; text-align:center; color:#666; margin-top:10mm } }
+[hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><button type="button" id="back" aria-label="뒤로">←</button><h1 id="ttl">🤖 위브 QR</h1><a href="weve_qr_live.html" id="histLink">기록</a></header>
+  <p class="intro" id="intro"></p>
+
+  <div class="bal">
+    <div class="l" id="balL">남은 위브 응대 시간</div>
+    <div class="v" id="balV">…</div>
+    <div class="s" id="balS"></div>
+    <div class="buy"><button type="button" id="b30"></button><button type="button" id="b60"></button></div>
+  </div>
+  <div id="msg" class="msg" hidden></div>
+
+  <div class="new" id="newBox">
+    <h3 id="newH">＋ 새 장소 · 자리 QR 만들기</h3>
+    <div class="presets" id="newPresets"></div>
+    <div class="f"><label id="newPlaceL" for="newPlace">이름 (스티커와 연락하는 사람 화면에 보여요)</label><input id="newPlace" maxlength="40"></div>
+    <div class="btns"><button type="button" class="pri" id="newGo">만들기</button></div>
+  </div>
+
+  <div class="sec" id="listH">내 QR</div>
+  <div id="list"><div class="empty">…</div></div>
+</div>
+<div id="stArea"></div>
+
+<script>
+var SUPABASE_URL = 'https://qmwaraittiurkynszjts.supabase.co';
+var SB = window.supabase.createClient(SUPABASE_URL, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y');
+var EN = (function(){ try { var q = new URLSearchParams(location.search).get('lang'); if (q) return q === 'en'; return localStorage.getItem('aliascall_lang') === 'en'; } catch (e) { return false; } })();
+var T = function(ko, en){ return EN ? en : ko; };
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var QR_BASE = 'https://aliascall.com/q.html?c=';
+
+/* 묶음 — 서버(weve-qr)의 기본 응답과 같은 내용을 안내로 보여 줍니다 */
+var PRE = {
+  door:  { i: '🚪', ko: '현관',     en: 'Front door', top: ['문 앞에 오신 분은', 'QR을 찍어 주세요'], top_en: ['At the door?', 'Scan this QR'],
+           greet: '택배시면 문 앞에 두고 가셔도 됩니다.', tell: '집주인이 지금 바로 나오기 어려울 수 있다는 것', ask: '어떤 일로 오셨는지(택배 · 방문 · 수리 등)와 이름', finish: '집주인에게 바로 전하겠다고 말하기' },
+  car:   { i: '🚗', ko: '차량',     en: 'Car', top: ['차 빼 드릴까요?', 'QR을 찍으면 차주에게 연결'], top_en: ['Need this car moved?', 'Scan to reach the owner'],
+           greet: '차를 빼 드려야 하나요? 차주에게 바로 알리겠습니다.', tell: '차주에게 지금 알리고 있다는 것', ask: '무슨 일인지(차 빼기 · 사고 · 불편)와 얼마나 급한지', finish: '차주에게 바로 전하고, 가능하면 곧 연결해 드리겠다고 말하기' },
+  shop:  { i: '🏪', ko: '가게',     en: 'Shop', top: ['문의 · 예약은', 'QR을 찍어 주세요'], top_en: ['Questions or booking?', 'Scan this QR'],
+           greet: '찾아 주셔서 감사합니다.', tell: '영업시간과 안내(여기에 적어 주세요)', ask: '문의 내용과 예약을 원하면 날짜 · 시간 · 인원', finish: '담당자에게 전해 다시 연락드리겠다고 말하기' },
+  desk:  { i: '🪑', ko: '자리',     en: 'Desk / room', top: ['담당자를 찾으시면', 'QR을 찍어 주세요'], top_en: ['Looking for someone?', 'Scan this QR'],
+           greet: '이 자리 담당자의 비서입니다. 무엇을 도와드릴까요?', tell: '담당자가 자리에 없을 수 있다는 것', ask: '용건과 이름', finish: '담당자에게 전하겠다고 말하기' },
+  lost:  { i: '🎒', ko: '물건',     en: 'Item', top: ['주우셨나요?', '찍으면 주인에게 연락'], top_en: ['Found this?', 'Scan to reach the owner'],
+           greet: '찾아 주셔서 정말 감사합니다.', tell: '주인이 이 물건을 찾고 있다는 것', ask: '어디서 발견했는지, 지금 물건이 어디 있는지, 돌려받을 방법', finish: '주인에게 바로 알리겠다고 감사 인사하기' },
+  pet:   { i: '🐾', ko: '반려동물', en: 'Pet', top: ['이 아이를 발견하셨나요?', 'QR을 찍어 주세요'], top_en: ['Found this pet?', 'Scan this QR'],
+           greet: '이 아이를 발견해 주셔서 감사합니다.', tell: '보호자에게 지금 알리고 있다는 것', ask: '지금 있는 장소와 아이 상태, 잠시 데리고 있어 줄 수 있는지', finish: '보호자가 곧 연락하거나 갈 것이라고 말하기' },
+  event: { i: '🎪', ko: '행사',     en: 'Event', top: ['행사 안내는', 'QR을 찍어 주세요'], top_en: ['Event info?', 'Scan this QR'],
+           greet: '행사 안내 비서입니다.', tell: '행사 안내(여기에 적어 주세요)', ask: '궁금한 점', finish: '담당자에게 전하겠다고 말하기' },
+  custom:{ i: '📍', ko: '직접 정하기', en: 'Custom', top: ['연락하실 분은', 'QR을 찍어 주세요'], top_en: ['To get in touch', 'scan this QR'],
+           greet: '', tell: '주인이 지금 바로 받기 어렵다는 것', ask: '이름과 용건', finish: '주인에게 전하겠다고 말하기' },
+};
+var NEW_PRESETS = ['door', 'shop', 'desk', 'event'];
+var CAT2PRE = { vehicle: 'car', pet: 'pet', lost_item: 'lost' };
+var CAT_NAME = { vehicle: ['차량', 'Car'], pet: ['반려동물', 'Pet'], lost_item: ['물건', 'Item'], vulnerable_person: ['보호가 필요한 분', 'Person'],
+                 callback_contact: ['장소 · 자리', 'Place'], temp_contact: ['임시 연락처', 'Temporary contact'], misc_incident: ['기타', 'Other'] };
+
+var DATA = null, newPreset = 'door', buying = false;
+function fmtSec(s){ s = Math.max(0, s | 0); var m = Math.floor(s / 60), r = s % 60; return EN ? (m + ' min' + (r ? ' ' + r + ' s' : '')) : (m + '분' + (r ? ' ' + r + '초' : '')); }
+function fmtCode(c){ return String(c || '').replace(/^(\d{4})(\d{4})$/, '$1-$2'); }
+function won(n){ return EN ? 'KRW ' + Number(n).toLocaleString('en-US') : Number(n).toLocaleString('ko-KR') + '원'; }
+function say(kind, text){ var m = $('msg'); m.hidden = !text; m.className = 'msg ' + kind; m.textContent = text || ''; if (text) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+
+function texts(){
+  document.documentElement.lang = EN ? 'en' : 'ko';
+  $('ttl').textContent = T('🤖 위브 QR', '🤖 Weve QR');
+  $('histLink').textContent = T('기록', 'History');
+  $('intro').textContent = T('장소 · 자리 · 물건에 붙인 QR로 누가 연락하면, 위브가 그 QR에 맞춰 먼저 받아요. 알림을 누르면 대화를 자막으로 보다가 「내가 받기」로 직접 이어받을 수 있어요. 서로의 전화번호는 보이지 않아요.',
+                             'When someone contacts you through a QR on a place, desk or item, Weve answers first with that QR\'s script. Tap the alert to watch live captions and take over with "I\'ll take it". Phone numbers stay hidden.');
+  $('balL').textContent = T('남은 위브 응대 시간', 'Weve answering time left');
+  $('balS').textContent = T('위브가 응대하는 동안만 줄어듭니다. 주인이 직접 받은 뒤의 통화는 줄지 않아요. 시간이 없으면 위브 없이 예전처럼 바로 연결됩니다.',
+                            'Only counts while Weve is answering — not after you take over. With no time left, contacts reach you directly as before.');
+  $('newH').textContent = T('＋ 새 장소 · 자리 QR 만들기', '＋ New QR for a place or desk');
+  $('newPlaceL').textContent = T('이름 (스티커와 연락하는 사람 화면에 보여요)', 'Name (shown on the sticker and to the person contacting you)');
+  $('newPlace').placeholder = T('예: 101동 현관, 2층 회의실, ○○분식', 'e.g. Unit 101 door, Room 2F, Joe\'s Diner');
+  $('newGo').textContent = T('만들기', 'Create');
+  $('listH').textContent = T('내 QR', 'My QR codes');
+  $('newPresets').innerHTML = NEW_PRESETS.map(function(k){ var p = PRE[k];
+    return '<button type="button" data-p="' + k + '" class="' + (k === newPreset ? 'on' : '') + '"><i>' + p.i + '</i>' + esc(EN ? p.en : p.ko) + '</button>'; }).join('');
+  paintBal();
+}
+function paintBal(){
+  var left = DATA ? DATA.seconds_left : null;
+  $('balV').textContent = left == null ? '…' : fmtSec(left);
+  var prods = (DATA && DATA.products) || [{ code: 'weveqr30', seconds: 1800, price_krw: 6600 }, { code: 'weveqr60', seconds: 3600, price_krw: 12100 }];
+  [['b30', 'weveqr30'], ['b60', 'weveqr60']].forEach(function(x){
+    var p = prods.find(function(q){ return q.code === x[1]; }); var b = $(x[0]);
+    if (!p) { b.hidden = true; return; }
+    b.hidden = false; b.disabled = buying;
+    b.innerHTML = esc(buying ? T('잠시만…', 'Wait…') : (T('', '') + (p.seconds / 60) + T('분 더하기', ' min'))) + '<small>' + esc(won(p.price_krw)) + '</small>';
+  });
+}
+
+async function load(){
+  var s = (await SB.auth.getSession()).data.session;
+  if (!s) { location.href = 'index.html?next=weve_qr.html'; return; }
+  var r = await SB.rpc('weveqr_mine');
+  if (r.error || !r.data || !r.data.ok) { $('list').innerHTML = '<div class="empty">' + esc(T('불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', 'Could not load. Please try again shortly.')) + '</div>'; return; }
+  DATA = r.data; paintBal(); paintList();
+}
+
+function itemHtml(it){
+  var c = it.card, pk = (c && c.preset) || (it.category === 'callback_contact' ? 'custom' : (CAT2PRE[it.category] || 'custom')), p = PRE[pk] || PRE.custom;
+  var nm = (c && c.place) || it.title || it.search_key || (CAT_NAME[it.category] ? CAT_NAME[it.category][EN ? 1 : 0] : '');
+  var catN = CAT_NAME[it.category] ? CAT_NAME[it.category][EN ? 1 : 0] : '';
+  var on = c ? (c.ai_on && !c.paused) : false;
+  var id = it.registration_id;
+  var opts = Object.keys(PRE).map(function(k){ return '<option value="' + k + '"' + (k === pk ? ' selected' : '') + '>' + PRE[k].i + ' ' + esc(EN ? PRE[k].en : PRE[k].ko) + '</option>'; }).join('');
+  var hours = function(sel){ var h = '<option value="">' + esc(T('없음', 'None')) + '</option>'; for (var i = 0; i < 24; i++) h += '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>' + i + T('시', ':00') + '</option>'; return h; };
+  return '<div class="item" data-id="' + id + '">' +
+    '<div class="row"><div class="ic">' + p.i + '</div><div class="nm"><b>' + esc(nm) + '</b><span>' + esc(catN) +
+      (c ? ' · ' + (on ? T('위브 켜짐', 'Weve on') : c.paused ? T('잠시 멈춤', 'Paused') : T('위브 꺼짐', 'Weve off')) : ' · ' + T('위브 QR 아직 없음', 'No Weve QR yet')) + '</span></div>' +
+      '<label class="sw" title="' + esc(T('위브가 먼저 받기', 'Weve answers first')) + '"><input type="checkbox" data-a="toggle"' + (c && c.ai_on ? ' checked' : '') + '><i></i></label></div>' +
+    (c ? '<div class="code"><b>' + fmtCode(c.code) + '</b><span>' + esc(T('접근코드 · QR이 안 읽히면 garimcall.com/q 에 이 숫자를 넣어요', 'Access code · if the QR won\'t scan, enter it at garimcall.com/q')) + '</span></div>' +
+         '<div class="btns"><button type="button" class="pri" data-a="print">🏷 ' + esc(T('스티커 인쇄', 'Print stickers')) + '</button>' +
+         '<button type="button" data-a="save">⬇ ' + esc(T('스티커 저장', 'Save sticker')) + '</button>' +
+         '<button type="button" data-a="newcode">🔄 ' + esc(T('새 코드', 'New code')) + '</button>' +
+         (it.recent ? '<a href="weve_qr_live.html?r=' + id + '">🗒 ' + esc(T('최근 30일 ' + it.recent + '건', it.recent + ' in 30 days')) + '</a>' : '') + '</div>'
+       : '<div class="btns"><button type="button" class="pri" data-a="make">🤖 ' + esc(T('이 QR에 위브 붙이기', 'Add Weve to this QR')) + '</button></div>') +
+    '<details class="set"' + (c ? '' : ' hidden') + '><summary>✏️ ' + esc(T('위브가 이렇게 응대해요 (고치기)', 'How Weve answers (edit)')) + '</summary>' +
+      '<div class="f"><label>' + esc(T('묶음', 'Type')) + '</label><select data-k="preset">' + opts + '</select></div>' +
+      '<div class="f"><label>' + esc(T('이름', 'Name')) + '</label><input data-k="place" maxlength="40" value="' + esc(c && c.place || '') + '" placeholder="' + esc(nm) + '"></div>' +
+      '<div class="f"><label>' + esc(T('첫마디 (AI 비서라는 안내 뒤에)', 'First line (after the AI disclosure)')) + '</label><input data-k="greet" maxlength="300" value="' + esc(c && c.greet || '') + '" placeholder="' + esc(p.greet) + '"></div>' +
+      '<div class="f"><label>' + esc(T('알려 줄 것', 'Tell them')) + '</label><textarea data-k="tell" maxlength="600" placeholder="' + esc(p.tell) + '">' + esc(c && c.tell || '') + '</textarea></div>' +
+      '<div class="f"><label>' + esc(T('물어볼 것', 'Ask them')) + '</label><textarea data-k="ask" maxlength="400" placeholder="' + esc(p.ask) + '">' + esc(c && c.ask || '') + '</textarea></div>' +
+      '<div class="f"><label>' + esc(T('마무리', 'Closing')) + '</label><input data-k="finish" maxlength="300" value="' + esc(c && c.finish || '') + '" placeholder="' + esc(p.finish) + '"></div>' +
+      '<div class="f"><label>' + esc(T('조용한 시간 (이때는 알림 없이 위브만 응대, 기록은 남아요)', 'Quiet hours (Weve answers, no alerts; records kept)')) + '</label>' +
+        '<div class="two"><select data-k="quiet_from">' + hours(c ? c.quiet_from : null) + '</select><select data-k="quiet_to">' + hours(c ? c.quiet_to : null) + '</select></div>' +
+        '<small>' + esc(T('예: 22시 ~ 7시', 'e.g. 22:00 to 7:00')) + '</small></div>' +
+      '<label class="chk"><input type="checkbox" data-k="paused"' + (c && c.paused ? ' checked' : '') + '> ' + esc(T('잠시 멈춤 (QR로 통화를 받지 않음, 메시지는 받음)', 'Pause (no calls through this QR; messages still arrive)')) + '</label>' +
+      '<small style="font-size:12px;color:var(--soft)">' + esc(T('빈칸은 흐린 글씨(기본값)대로 응대해요. 위브는 처음에 항상 「AI 비서이며 통화가 기록된다」고 알려요.', 'Empty fields use the grey defaults. Weve always starts by saying it is an AI secretary and the call is recorded.')) + '</small>' +
+      '<div class="btns" style="margin-top:10px"><button type="button" class="pri" data-a="savecfg">' + esc(T('저장', 'Save')) + '</button></div>' +
+    '</details></div>';
+}
+function paintList(){
+  var items = (DATA && DATA.items) || [];
+  $('list').innerHTML = items.length ? items.map(itemHtml).join('<div style="height:12px"></div>')
+    : '<div class="empty">' + esc(T('아직 등록한 QR이 없어요. 위에서 새로 만들거나, 내 정보에서 차량 · 반려동물 · 물건을 등록하세요.', 'No QR codes yet. Create one above, or register a car, pet or item in My account.')) + '</div>';
+}
+function itemOf(id){ return ((DATA && DATA.items) || []).find(function(x){ return x.registration_id === id; }); }
+function readForm(el, it){
+  var g = function(k){ var x = el.querySelector('[data-k="' + k + '"]'); return x ? x : null; };
+  var c = it.card || {};
+  var num = function(v){ return v === '' || v == null ? null : parseInt(v, 10); };
+  var pk = g('preset') ? g('preset').value : (c.preset || CAT2PRE[it.category] || 'custom');
+  return { p_reg: it.registration_id, p_ai_on: el.querySelector('[data-a="toggle"]').checked, p_preset: pk,
+    p_place: g('place') ? g('place').value.trim() : (c.place || null), p_greet: g('greet') ? g('greet').value.trim() : (c.greet || null),
+    p_tell: g('tell') ? g('tell').value.trim() : (c.tell || null), p_ask: g('ask') ? g('ask').value.trim() : (c.ask || null),
+    p_finish: g('finish') ? g('finish').value.trim() : (c.finish || null),
+    p_quiet_from: g('quiet_from') ? num(g('quiet_from').value) : (c.quiet_from == null ? null : c.quiet_from),
+    p_quiet_to: g('quiet_to') ? num(g('quiet_to').value) : (c.quiet_to == null ? null : c.quiet_to),
+    p_paused: g('paused') ? g('paused').checked : !!c.paused };
+}
+async function saveItem(el, it, okText){
+  var args = readForm(el, it);
+  if ((args.p_quiet_from == null) !== (args.p_quiet_to == null)) { say('err', T('조용한 시간은 시작과 끝을 함께 골라 주세요.', 'Pick both start and end for quiet hours.')); return false; }
+  var r = await SB.rpc('weveqr_save', args);
+  if (r.error || !r.data || !r.data.ok) { say('err', T('저장하지 못했어요. 잠시 뒤 다시 해 주세요.', 'Could not save. Please try again.')); return false; }
+  say('ok', okText || T('✅ 저장했어요.', '✅ Saved.'));
+  await load(); return true;
+}
+
+/* ── 스티커: QR + 8자리 코드 + 안내 ── */
+function sticker(it){
+  var c = it.card, pk = c.preset || 'custom', p = PRE[pk] || PRE.custom, top = EN ? p.top_en : p.top;
+  var tmp = document.createElement('div'); tmp.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(tmp);
+  new QRCode(tmp, { text: QR_BASE + c.code, width: 720, height: 720, correctLevel: QRCode.CorrectLevel.M });
+  var qc = tmp.querySelector('canvas'); document.body.removeChild(tmp); if (!qc) return '';
+  var W = 1000, H = 1500, P = '#6a3d9a', cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var g = cv.getContext('2d'), F = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  function rr(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function fit(t, size, max, w){ g.font = w + ' ' + size + 'px ' + F; while (g.measureText(t).width > max && size > 12) { size -= 1; g.font = w + ' ' + size + 'px ' + F; } }
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  rr(14, 14, W - 28, H - 28, 46); g.lineWidth = 10; g.strokeStyle = P; g.stroke();
+  rr(14, 14, W - 28, 250, 46); g.fillStyle = '#efe8f8'; g.fill(); g.fillRect(14, 200, W - 28, 64);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2a1846';
+  fit(top[0], 78, W - 120, '900'); g.fillText(top[0], W / 2, 100);
+  fit(top[1], 60, W - 120, '800'); g.fillText(top[1], W / 2, 192);
+  if (c.place) { g.fillStyle = P; fit('📍 ' + c.place, 40, W - 140, '800'); g.fillText('📍 ' + c.place, W / 2, 306); }
+  g.imageSmoothingEnabled = false; g.drawImage(qc, 180, 350, 640, 640);
+  g.fillStyle = '#5f5a6b'; fit(T('QR이 안 되면', 'If the QR won\'t scan'), 40, W - 120, '700'); g.fillText(T('QR이 안 되면', 'If the QR won\'t scan'), W / 2, 1050);
+  rr(170, 1085, 660, 130, 26); g.lineWidth = 6; g.strokeStyle = '#2a1846'; g.stroke();
+  g.fillStyle = '#2a1846'; g.font = '900 96px ' + F; g.fillText(fmtCode(c.code), W / 2, 1152);
+  g.fillStyle = '#2a1846'; fit(T('garimcall.com/q 에서 코드 입력', 'Enter it at garimcall.com/q'), 46, W - 120, '800'); g.fillText(T('garimcall.com/q 에서 코드 입력', 'Enter it at garimcall.com/q'), W / 2, 1270);
+  g.fillStyle = '#5f5a6b'; fit(T('번호 없이 연결 · AI 비서 위브가 먼저 받습니다', 'No phone numbers shared · AI secretary Weve answers first'), 36, W - 120, '700');
+  g.fillText(T('번호 없이 연결 · AI 비서 위브가 먼저 받습니다', 'No phone numbers shared · AI secretary Weve answers first'), W / 2, 1360);
+  g.fillStyle = P; fit(T('가림콜', 'Garimcall'), 34, W, '900'); g.fillText(T('가림콜', 'Garimcall'), W / 2, 1430);
+  return cv.toDataURL('image/png');
+}
+function printSticker(url){
+  $('stArea').innerHTML = '<div class="g">' + new Array(5).join('<img src="' + url + '">') + '</div><p>' +
+    esc(T('스티커 4장입니다(한 장 약 6 × 9cm). 점선을 따라 잘라 붙이세요. 밖에 붙일 때는 투명 보호필름을 덧붙이면 비에 젖지 않아요.',
+          'Four stickers (about 6 × 9 cm each). Cut along the dotted lines. Outdoors, cover with clear film to keep them dry.')) + '</p>';
+  document.body.classList.add('st-printing');
+  setTimeout(function(){ document.addEventListener('pointerdown', function(){ document.body.classList.remove('st-printing'); }, { once: true }); }, 4000);
+  setTimeout(function(){ if (window.AliasNative && typeof AliasNative.printPage === 'function') AliasNative.printPage('Weve QR sticker'); else window.print(); }, 300);
+}
+
+/* ── 누르기 ── */
+$('list').addEventListener('click', async function(e){
+  var b = e.target.closest('[data-a]'); if (!b || b.tagName === 'INPUT') return;
+  var el = b.closest('.item'), it = itemOf(el.dataset.id); if (!it) return;
+  var a = b.dataset.a;
+  if (a === 'make') { el.querySelector('[data-a="toggle"]').checked = true; return saveItem(el, it, T('✅ 위브 QR을 만들었어요. 스티커를 인쇄해 붙여 주세요.', '✅ Weve QR created. Print the sticker and put it up.')); }
+  if (a === 'savecfg') return saveItem(el, it);
+  if (a === 'print' || a === 'save') {
+    if (typeof QRCode === 'undefined') { say('err', T('QR을 만들지 못했어요. 인터넷 연결을 확인해 주세요.', 'Could not make the QR. Check your connection.')); return; }
+    var url = sticker(it); if (!url) return;
+    if (a === 'print') printSticker(url);
+    else { var l = document.createElement('a'); l.href = url; l.download = 'weve-qr-' + it.card.code + '.png'; l.click(); }
+    return;
+  }
+  if (a === 'newcode') {
+    if (!confirm(T('새 코드를 만들면 지금 붙어 있는 스티커는 더 이상 연결되지 않아요. 새로 만들까요?', 'A new code turns off the sticker that is up now. Continue?'))) return;
+    var r = await SB.rpc('weveqr_newcode', { p_reg: it.registration_id });
+    if (r.data && r.data.ok) { say('ok', T('✅ 새 코드 ' + fmtCode(r.data.code) + ' — 스티커를 새로 인쇄해 붙여 주세요.', '✅ New code ' + fmtCode(r.data.code) + ' — please print a new sticker.')); load(); }
+    else say('err', T('바꾸지 못했어요.', 'Could not change it.'));
+  }
+});
+$('list').addEventListener('change', function(e){
+  if (e.target.dataset.a !== 'toggle') return;
+  var el = e.target.closest('.item'), it = itemOf(el.dataset.id); if (!it) return;
+  saveItem(el, it, e.target.checked ? T('✅ 위브가 먼저 받아요.', '✅ Weve will answer first.') : T('위브를 껐어요. 이 QR로 오는 연락은 바로 주인에게 갑니다.', 'Weve is off. Contacts go straight to you.'));
+});
+$('newPresets').addEventListener('click', function(e){ var b = e.target.closest('[data-p]'); if (!b) return; newPreset = b.dataset.p; texts(); });
+$('newGo').onclick = async function(){
+  var place = $('newPlace').value.trim();
+  if (!place) { say('err', T('이름을 적어 주세요. 예: 101동 현관', 'Please enter a name, e.g. Unit 101 door')); $('newPlace').focus(); return; }
+  this.disabled = true;
+  try {
+    var r = await SB.rpc('create_registration_full', { p_category: 'callback_contact', p_country_code: 'KR', p_title: place, p_description: null, p_search_key: null,
+      p_guest_password: null, p_detail: { reason: 'weveqr:' + newPreset, location_note: place } });
+    if (r.error || !r.data) throw new Error(r.error ? r.error.message : 'none');
+    var s = await SB.rpc('weveqr_save', { p_reg: r.data.id, p_ai_on: true, p_preset: newPreset, p_place: place, p_greet: null, p_tell: null, p_ask: null, p_finish: null,
+      p_quiet_from: null, p_quiet_to: null, p_paused: false });
+    if (s.error || !s.data || !s.data.ok) throw new Error('save');
+    $('newPlace').value = '';
+    say('ok', T('✅ 「' + place + '」 QR을 만들었어요. 아래에서 응대 내용을 고치고 스티커를 인쇄하세요.', '✅ Created "' + place + '". Edit the script below and print the sticker.'));
+    await load();
+  } catch (err) {
+    say('err', /한도|limit|모두 쓰셨/.test(String(err && err.message)) ? String(err.message) : T('만들지 못했어요. 잠시 뒤 다시 해 주세요.', 'Could not create it. Please try again.'));
+  } finally { this.disabled = false; }
+};
+
+/* ── 이용권 ── */
+WQS.onDone = function(r){
+  buying = false;
+  if (r.ok) say('ok', r.already ? T('이미 넣어 드린 결제입니다.', 'This purchase was already added.') : T('✅ ' + fmtSec(r.added) + '을 넣었어요. 고맙습니다!', '✅ Added ' + fmtSec(r.added) + '. Thank you!'));
+  else if (r.canceled) say('info', T('결제를 취소했어요.', 'Payment was canceled.'));
+  else if (r.pending) say('info', T('결제가 아직 끝나지 않았어요. 끝나는 대로 시간이 들어갑니다.', 'Payment is pending. Time is added once it completes.'));
+  else if (r.error === 'login') say('err', T('먼저 로그인해 주세요.', 'Please sign in first.'));
+  else say('err', T('결제를 마무리하지 못했어요. 잠시 뒤 이 화면을 다시 열어 주세요 — 끝난 결제는 사라지지 않아요.', 'Could not finish the payment. Reopen this screen shortly — completed payments are never lost.'));
+  paintBal(); load();
+};
+async function buy(code){
+  if (buying) return;
+  if (!WQS.inApp()) { say('info', T('위브 QR 이용권은 가림콜 앱(구글 플레이 · 앱스토어)에서 살 수 있어요.', 'Weve QR time can be bought in the Garimcall app (Google Play / App Store).')); return; }
+  buying = true; paintBal(); say('info', T('결제창을 여는 중…', 'Opening the payment window…'));
+  var ok = await WQS.buy(code);
+  if (!ok) { buying = false; paintBal(); }
+  setTimeout(function(){ if (buying) { buying = false; paintBal(); } }, 90000);
+}
+$('b30').onclick = function(){ buy('weveqr30'); };
+$('b60').onclick = function(){ buy('weveqr60'); };
+$('back').onclick = function(){ if (history.length > 1) history.back(); else location.href = 'aliascall_my_account.html'; };
+
+WQS.init({ sb: SB, fnBase: SUPABASE_URL + '/functions/v1', app: 'aliascall' });
+texts(); load();
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && DATA) load(); });
+</script>
+</body>
+</html>

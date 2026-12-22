@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6A3D9A">
+<title>위브 QR 실시간 · 기록</title>
+<!-- =====================================================================
+  위브 QR — 주인: 실시간 자막 · 「내가 받기」 · 기록 (2026-12-22 신설)
+  · ?s=<session_id>  알림을 누르면 여기로 옵니다. 위브와 상대의 대화가 자막으로 실시간 보입니다.
+      「내가 받기」 → weveqr_takeover → 상대 화면에 신호(실시간 채널 weveqr-<id>)
+      → 상대 화면이 가림콜 음성 통화를 걸어 옴(webrtc_sessions) → 여기서 받아서 통화 화면(aliascall_incoming_calls.html)으로 바로 넘김
+  · ?r=<registration_id> 그 QR의 기록만 · 아무것도 없으면 전체 기록
+===================================================================== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{ --bg:#F6F3FA; --card:#FFFFFF; --ink:#1D1B22; --soft:#5F5A6B; --line:#E3DCEF; --p:#6A3D9A; --ok:#1F8A83; --bad:#D93A3A; --chip:#EFE8F8; --me:#E6F4F2; }
+@media (prefers-color-scheme: dark){ :root{ --bg:#141019; --card:#1F1A27; --ink:#F2EEF8; --soft:#ABA3BA; --line:rgba(255,255,255,.12); --p:#B68AE6; --ok:#3CC2B9; --chip:rgba(182,138,230,.16); --me:rgba(60,194,185,.16); } }
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body{ margin:0; word-break:keep-all; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  padding:calc(14px + max(env(safe-area-inset-top,0px), 28px)) max(16px, env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px)); }
+.wrap{ max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+header{ display:flex; align-items:center; gap:10px; }
+header button{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:10px 14px; font-size:17px; cursor:pointer; }
+header h1{ margin:0; font-size:21px; flex:1; }
+header a{ font-size:14px; color:var(--p); font-weight:800; text-decoration:none; }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.st{ display:flex; align-items:center; gap:8px; font-weight:800; }
+.dot{ width:10px; height:10px; border-radius:50%; background:var(--ok); animation:bl 1.2s infinite; }
+.dot.off{ background:#aaa; animation:none; }
+@keyframes bl{ 50%{ opacity:.3 } }
+.place{ display:inline-flex; gap:6px; background:var(--chip); color:var(--p); font-weight:800; border-radius:999px; padding:4px 12px; font-size:14px; align-self:flex-start; }
+.caps{ display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow:auto; }
+.cap{ padding:9px 12px; border-radius:14px; font-size:15px; line-height:1.5; max-width:88%; }
+.cap.ai{ background:var(--chip); align-self:flex-start; }
+.cap.caller{ background:var(--me); align-self:flex-end; }
+.cap small{ display:block; font-size:11.5px; color:var(--soft); margin-bottom:2px; font-weight:700; }
+.big{ display:block; width:100%; border:0; border-radius:14px; padding:16px; font:inherit; font-weight:900; font-size:18px; cursor:pointer; color:#fff; background:var(--ok); }
+.big[disabled]{ opacity:.5; }
+.sum{ background:var(--chip); border-radius:12px; padding:12px; font-weight:700; line-height:1.5; }
+.flag{ display:inline-block; font-size:12px; font-weight:800; border-radius:999px; padding:2px 9px; margin-right:4px; background:var(--line); }
+.flag.urgent{ background:rgba(217,58,58,.15); color:var(--bad); }
+.list a{ display:flex; gap:10px; align-items:flex-start; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:8px; }
+.list .t{ flex:1; min-width:0; }
+.list b{ display:block; font-size:15px; }
+.list span{ display:block; font-size:12.5px; color:var(--soft); margin-top:2px; }
+.new{ width:8px; height:8px; border-radius:50%; background:var(--bad); margin-top:6px; flex-shrink:0; }
+.empty{ color:var(--soft); text-align:center; font-size:14px; padding:12px; }
+.note{ font-size:12.5px; color:var(--soft); line-height:1.5; }
+[hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><button type="button" id="back" aria-label="뒤로">←</button><h1 id="ttl">🤖 위브 QR</h1><a href="weve_qr.html" id="setLink">설정</a></header>
+
+  <section class="card" id="vLive" hidden>
+    <span class="place" id="lPlace">📍 QR</span>
+    <div class="st"><span class="dot" id="lDot"></span><span id="lState">위브가 응대 중</span></div>
+    <div class="caps" id="lCaps"></div>
+    <button class="big" id="bTake" type="button">📞 내가 받기</button>
+    <p class="note" id="lNote"></p>
+    <div class="sum" id="lSum" hidden></div>
+  </section>
+
+  <section id="vList" hidden>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+
+<script>
+var SB = window.supabase.createClient('https://qmwaraittiurkynszjts.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y');
+var EN = (function(){ try { return localStorage.getItem('aliascall_lang') === 'en'; } catch (e) { return false; } })();
+var T = function(ko, en){ return EN ? en : ko; };
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var Q = new URLSearchParams(location.search), SID = Q.get('s'), REG = Q.get('r');
+var S = null, PLACE = {}, taking = false, callWatch = null;
+var FLAG = { urgent: ['🚨 급함', '🚨 Urgent'], callback: ['📞 회신 요청', '📞 Call back'], booking: ['📅 예약', '📅 Booking'], spam: ['🚫 스팸', '🚫 Spam'] };
+var tm = function(t){ var d = new Date(t); return d.toLocaleString(EN ? 'en-US' : 'ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+
+function texts(){
+  document.documentElement.lang = EN ? 'en' : 'ko';
+  $('ttl').textContent = SID ? T('🤖 위브 QR 실시간', '🤖 Weve QR live') : T('🤖 위브 QR 기록', '🤖 Weve QR history');
+  $('setLink').textContent = T('설정', 'Settings');
+  $('bTake').textContent = T('📞 내가 받기', '📞 I\'ll take it');
+  $('lNote').textContent = T('「내가 받기」를 누르면 위브가 빠지고 상대와 바로 음성 통화로 이어집니다. 서로의 번호는 보이지 않아요.',
+                             'Tap "I\'ll take it" and Weve steps out; you\'ll be connected by voice. Phone numbers stay hidden.');
+}
+async function places(){
+  var r = await SB.rpc('weveqr_mine');
+  ((r.data && r.data.items) || []).forEach(function(it){ PLACE[it.registration_id] = (it.card && it.card.place) || it.title || it.search_key || ''; });
+}
+
+/* ── 한 판 ── */
+function paint(){
+  if (!S) return;
+  $('lPlace').textContent = '📍 ' + (PLACE[S.registration_id] || 'QR') + ' · ' + tm(S.started_at);
+  var live = !S.ended_at && S.state === 'ai', mine = !S.ended_at && S.state === 'owner';
+  $('lDot').className = 'dot' + (live || mine ? '' : ' off');
+  $('lState').textContent = live ? T('위브가 응대 중', 'Weve is answering') : mine ? T('직접 받는 중 · 연결을 기다려요', 'Taking over · waiting for the call')
+                          : S.takeover_at ? T('직접 받은 연락', 'You took this one') : T('위브가 응대를 마쳤어요', 'Weve finished this contact');
+  var tr = Array.isArray(S.transcript) ? S.transcript : [];
+  $('lCaps').innerHTML = tr.length ? tr.map(function(m){
+    return '<div class="cap ' + (m.r === 'ai' ? 'ai' : 'caller') + '"><small>' + esc(m.r === 'ai' ? T('위브', 'Weve') : T('상대', 'Visitor')) + '</small>' + esc(m.t) + '</div>'; }).join('')
+    : '<div class="empty">' + esc(live ? T('대화를 기다리는 중…', 'Waiting for the conversation…') : T('대화 기록이 없어요.', 'No conversation recorded.')) + '</div>';
+  $('lCaps').scrollTop = $('lCaps').scrollHeight;
+  $('bTake').hidden = !live && !taking; $('bTake').disabled = taking; $('lNote').hidden = !live;
+  if (S.summary || (S.flags && S.flags.length)) {
+    $('lSum').hidden = false;
+    $('lSum').innerHTML = (S.flags || []).map(function(f){ return '<span class="flag ' + f + '">' + esc((FLAG[f] || [f, f])[EN ? 1 : 0]) + '</span>'; }).join('') +
+      (S.summary ? '<div style="margin-top:6px">' + esc(S.summary) + '</div>' : '');
+  } else $('lSum').hidden = true;
+}
+async function openSession(){
+  $('vLive').hidden = false;
+  var r = await SB.from('weveqr_sessions').select('*').eq('id', SID).maybeSingle();
+  if (!r.data) { $('lState').textContent = T('찾을 수 없는 연락이에요.', 'This contact was not found.'); $('bTake').hidden = true; return; }
+  S = r.data; paint(); SB.rpc('weveqr_seen', { p_sid: SID });
+  SB.channel('wq-own-' + SID).on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'weveqr_sessions', filter: 'id=eq.' + SID },
+    function(p){ S = p.new; paint(); }).subscribe();
+  // 실시간 신호가 막혀도 3초마다 한 번 더 읽음
+  setInterval(async function(){ if (S && !S.ended_at) { var x = await SB.from('weveqr_sessions').select('*').eq('id', SID).maybeSingle(); if (x.data) { S = x.data; paint(); } } }, 3000);
+}
+$('bTake').onclick = async function(){
+  if (taking || !S) return; taking = true; paint();
+  $('lState').textContent = T('연결하는 중… 잠시만요', 'Connecting… one moment');
+  // ① 상대가 걸어 올 가림콜 통화를 먼저 기다림 → 오면 통화 화면으로 넘겨 바로 받기
+  var since = new Date(Date.now() - 5000).toISOString();
+  callWatch = SB.channel('wq-call-' + SID).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'webrtc_sessions', filter: 'registration_id=eq.' + S.registration_id },
+    function(p){ if (p.new && p.new.session_token && p.new.call_type !== 'chat') go(p.new.session_token); }).subscribe();
+  var poll = setInterval(async function(){
+    var x = await SB.from('webrtc_sessions').select('session_token, call_type, created_at').eq('registration_id', S.registration_id).gte('created_at', since).is('ended_at', null).order('created_at', { ascending: false }).limit(1);
+    var row = x.data && x.data[0]; if (row && row.call_type !== 'chat') { clearInterval(poll); go(row.session_token); }
+  }, 2000);
+  // ② 가로채기 표시 + 상대 화면에 신호
+  var r = await SB.rpc('weveqr_takeover', { p_sid: SID });
+  if (!r.data || !r.data.ok) { clearInterval(poll); taking = false; $('lState').textContent = T('이미 끝난 연락이에요.', 'This contact has already ended.'); paint(); return; }
+  var ch = SB.channel('weveqr-' + SID, { config: { broadcast: { self: false } } });
+  ch.subscribe(function(status){ if (status === 'SUBSCRIBED') ch.send({ type: 'broadcast', event: 'takeover', payload: {} }); });
+  setTimeout(function(){ if (taking) { clearInterval(poll); $('lState').textContent = T('상대가 통화를 걸지 않았어요. 상대가 나갔을 수 있어요.', 'The visitor did not call back. They may have left.'); taking = false; paint(); } }, 45000);
+  function go(tok){ if (!taking) return; taking = false; location.href = 'aliascall_incoming_calls.html?autoaccept=' + encodeURIComponent(tok) + '&answered=1'; }
+};
+
+/* ── 기록 ── */
+async function openList(){
+  $('vList').hidden = false;
+  var q = SB.from('weveqr_sessions').select('id, registration_id, state, started_at, ended_at, takeover_at, summary, flags, seen_at, used_sec').order('started_at', { ascending: false }).limit(60);
+  if (REG) q = q.eq('registration_id', REG);
+  var r = await q;
+  var rows = r.data || [];
+  $('list').innerHTML = rows.length ? rows.map(function(s){
+    var fl = (s.flags || []).map(function(f){ return '<span class="flag ' + f + '">' + esc((FLAG[f] || [f, f])[EN ? 1 : 0]) + '</span>'; }).join('');
+    var st = !s.ended_at ? T('🟢 지금 응대 중', '🟢 Live now') : s.takeover_at ? T('직접 받음', 'You took it') : T('위브 응대', 'Weve answered');
+    return '<a href="weve_qr_live.html?s=' + s.id + '">' + (s.seen_at ? '' : '<span class="new"></span>') + '<div class="t"><b>📍 ' + esc(PLACE[s.registration_id] || 'QR') + '</b>' +
+      '<span>' + esc(tm(s.started_at) + ' · ' + st) + '</span>' + (fl || s.summary ? '<span style="color:var(--ink);margin-top:5px">' + fl + esc(s.summary || '') + '</span>' : '') + '</div></a>';
+  }).join('') : '<div class="empty">' + esc(T('아직 위브 QR로 온 연락이 없어요.', 'No contacts through Weve QR yet.')) + '</div>';
+}
+
+$('back').onclick = function(){ if (history.length > 1) history.back(); else location.href = SID ? 'weve_qr_live.html' : 'weve_qr.html'; };
+(async function(){
+  var s = (await SB.auth.getSession()).data.session;
+  if (!s) { location.href = 'index.html?next=' + encodeURIComponent('weve_qr_live.html' + location.search); return; }
+  texts(); await places();
+  if (SID) openSession(); else openList();
+})();
+</script>
+</body>
+</html>

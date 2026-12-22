@@ -900,6 +900,9 @@ async function init(){
 
     await loadCategoryDetail(data.id, data.category);
     await loadMedia(data.id);
+    /* 🔴 2026-12-22 위브 QR — 주인이 「내가 받기」를 누르면 q.html 이 ?autocall=voice 로 보냅니다. 바로 음성 통화를 겁니다. */
+    const autoCall = new URLSearchParams(window.location.search).get('autocall');
+    if (autoCall === 'voice' || autoCall === 'video') setTimeout(() => { try { startCall(autoCall); } catch (e) { console.error('[connect] autocall', e); } }, 400);
   } catch (e) {
     console.error('[connect] 조회 오류', e);
     loadingEl.style.display = 'none';
