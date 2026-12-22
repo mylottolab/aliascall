@@ -195,12 +195,12 @@ function texts(){
 function paintBal(){
   var left = DATA ? DATA.seconds_left : null;
   $('balV').textContent = left == null ? '…' : fmtSec(left);
-  var prods = (DATA && DATA.products) || [{ code: 'weveqr30', seconds: 1800, price_krw: 6600 }, { code: 'weveqr60', seconds: 3600, price_krw: 12100 }];
+  var prods = (DATA && DATA.products) || [{ code: 'weveqr30', seconds: 1800, price_krw: 5500 }, { code: 'weveqr60', seconds: 3600, price_krw: 9900 }];
   [['b30', 'weveqr30'], ['b60', 'weveqr60']].forEach(function(x){
     var p = prods.find(function(q){ return q.code === x[1]; }); var b = $(x[0]);
     if (!p) { b.hidden = true; return; }
     b.hidden = false; b.disabled = buying;
-    b.innerHTML = esc(buying ? T('잠시만…', 'Wait…') : (T('', '') + (p.seconds / 60) + T('분 더하기', ' min'))) + '<small>' + esc(won(p.price_krw)) + '</small>';
+    b.innerHTML = esc(buying ? T('잠시만…', 'Wait…') : T('긴급응대 이용권 ' + (p.seconds / 60) + '분', 'Answering pass ' + (p.seconds / 60) + ' min')) + '<small>' + esc(won(p.price_krw)) + '</small>';
   });
 }
 
@@ -210,6 +210,7 @@ async function load(){
   var r = await SB.rpc('weveqr_mine');
   if (r.error || !r.data || !r.data.ok) { $('list').innerHTML = '<div class="empty">' + esc(T('불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', 'Could not load. Please try again shortly.')) + '</div>'; return; }
   DATA = r.data; paintBal(); paintList(); loadInbox();
+  if (!load.purged) { load.purged = true; SB.rpc('weveqr_purge_mine').then(function(){}, function(){}); }   /* 대화 기록 30일 보관 */
 }
 
 function itemHtml(it){
@@ -408,7 +409,7 @@ function paintInbox(){
     return '<a class="inrow' + (s.seen_at ? '' : ' unread') + '" href="weve_qr_live.html?s=' + s.id + '">' + (s.seen_at ? '' : '<span class="dot"></span>') +
       '<div class="t"><div class="h"><b>📍 ' + esc(placeOf(s.registration_id)) + '</b> · ' + esc(tmShort(s.started_at)) + ' · ' + esc(st) + '</div>' +
       '<div class="sm">' + fl + esc(sum) + '</div><div class="go">' + esc(T('대화 전체 보기 ›', 'See full conversation ›')) + '</div></div></a>';
-  }).join('');
+  }).join('') + '<div class="empty" style="font-size:12.5px">' + esc(T('대화 기록과 요약은 30일 뒤 자동으로 지워져요.', 'Conversations and summaries are deleted after 30 days.')) + '</div>';
 }
 $('inboxBtn').onclick = function(){
   inboxOpen = !inboxOpen; paintInbox();
