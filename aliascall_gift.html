@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎁 가림콜 · 바로카 · 단골창구 이용권 선물</title>
+<meta property="og:title" content="🎁 이용권 선물이 도착했어요">
+<meta property="og:description" content="링크를 열고 로그인한 뒤 「내 계정에 붙이기」를 누르면 끝. 가림콜 긴급 이용권 · 회선 · 바로카 · 단골창구">
+<!-- 🎁 2026-12-24 가림콜 · 바로카 · 단골창구 이용권 선물 (단톡방은 dantok.kr/gift.html)
+     ?sku=…        선물 사기 (웹에서만 · 로그인 · 카드 결제 · 산 분에게는 붙지 않고 선물 번호가 생김)
+     ?made=번호     결제 뒤 — 번호 · 링크 보내기 · 🛠 대신 붙여 주기 / 위브에 맡기기
+     ?c=번호        받기 — 로그인한 받는 분 계정에 (aliascall-web-pay: gift_redeem)
+     ?mine          내가 보낸 선물 · ?got 번호 넣기
+     ⚠ 앱 안에서는 선물을 사지 않습니다(스토어 규칙). 아이폰 앱 안에서는 받기도 웹에서(애플 규칙).
+     서버: baroka/sql/69 · 70, 함수 aliascall-web-pay -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="aliascall_store.js"></script>
+<script src="aliascall_web_pay.js"></script>
+<script src="weave_share.js?v=20261205"></script>
+<style>
+:root{ --bg:#F3F6F6; --card:#fff; --ink:#15211F; --sub:#56635F; --line:#DCE4E2; --acc:#0F766E; --gift:#7C3AED; color-scheme:light }
+@media (prefers-color-scheme:dark){ :root{ --bg:#111716; --card:#1A2221; --ink:#EAF0EE; --sub:#9FB0AB; --line:#2C3836; --acc:#3CC2B4; --gift:#A78BFA; color-scheme:dark } }
+*{ box-sizing:border-box } [hidden]{ display:none!important }
+body{ margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; word-break:keep-all }
+.w{ max-width:560px; margin:0 auto; padding:14px max(16px,env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); display:flex; flex-direction:column; gap:12px }
+.top{ display:flex; align-items:center; gap:10px } .top h1{ font-size:21px; margin:0 }
+.card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; display:flex; flex-direction:column; gap:10px }
+.card h2{ font-size:18px; margin:0 }
+.cov{ font-size:14.5px; color:var(--sub); margin:0 } .cov b{ color:var(--ink) }
+.hint{ font-size:13px; color:var(--sub); margin:0 }
+.btn{ display:flex; align-items:center; justify-content:center; gap:6px; min-height:50px; border-radius:14px; border:0; padding:0 16px; font:800 16px inherit; font-family:inherit; text-decoration:none; cursor:pointer; background:var(--acc); color:#fff }
+.btn.g{ background:transparent; color:var(--ink); border:1.5px solid var(--line) }
+.btn.gift{ background:var(--gift); color:#fff }
+.btn:disabled{ opacity:.55 }
+.prod{ display:flex; flex-direction:column; gap:8px }
+.prod button{ display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; min-height:54px; padding:8px 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); font:700 15px inherit; font-family:inherit; cursor:pointer }
+.prod button small{ display:block; font-weight:500; color:var(--sub); font-size:12.5px }
+.prod button.on{ border:2.5px solid var(--gift) }
+.prod .grp{ font-size:13px; font-weight:800; color:var(--sub); margin:6px 2px 0 }
+label.f{ display:flex; flex-direction:column; gap:6px; font-size:14px; font-weight:700; color:var(--sub) }
+input.t,textarea.t{ width:100%; font:inherit; padding:11px 12px; border-radius:12px; border:1.5px solid var(--line); background:var(--card); color:var(--ink) }
+label.easy{ display:flex; gap:10px; align-items:flex-start; padding:12px; border-radius:14px; border:2px solid var(--gift); cursor:pointer; font-weight:600 }
+label.easy input{ flex:none; margin-top:4px; transform:scale(1.3) }
+.gcard{ display:flex; flex-direction:column; gap:8px; padding:18px; border-radius:20px; background:linear-gradient(135deg,#0F766E,#7C3AED); color:#fff }
+.gcard .big{ font-size:44px; line-height:1 } .gcard h2{ margin:0; font-size:21px; color:#fff }
+.gcard .msg{ background:rgba(255,255,255,.16); border-radius:14px; padding:10px 12px; white-space:pre-wrap }
+.code{ font:800 23px/1.2 ui-monospace,Menlo,Consolas,monospace; letter-spacing:.08em; text-align:center; padding:12px; border-radius:14px; border:2px dashed var(--line); user-select:all }
+.pick{ display:flex; flex-direction:column; gap:8px }
+.pick label{ display:flex; gap:10px; align-items:flex-start; padding:12px; border-radius:14px; border:1.5px solid var(--line); cursor:pointer }
+.pick input{ margin-top:5px }
+.row{ display:flex; flex-direction:column; gap:6px; padding:12px; border-radius:14px; border:1.5px solid var(--line) }
+#toast{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 80px); transform:translateX(-50%); background:rgba(20,22,28,.92); color:#fff; padding:10px 16px; border-radius:12px; font-weight:700; font-size:14px; max-width:86vw; text-align:center; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50 }
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><a class="btn g" href="aliascall_my_account.html" style="min-height:40px;padding:0 12px">‹</a><h1>🎁 이용권 선물</h1></div>
+  <div id="view"><section class="card"><p class="hint">불러오는 중…</p></section></div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+  var sb = supabase.createClient('https://qmwaraittiurkynszjts.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y');
+  var FN = 'https://qmwaraittiurkynszjts.supabase.co/functions/v1/aliascall-web-pay';
+  var $ = function(id){ return document.getElementById(id); }, V = $('view'), q = new URLSearchParams(location.search);
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(m){ var t = $('toast'); t.textContent = m; t.style.opacity = '1'; clearTimeout(t._h); t._h = setTimeout(function(){ t.style.opacity = '0'; }, 2800); }
+  var UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var IN_APP = !!(window.ACStore && ACStore.inApp && ACStore.inApp());
+  var SITE = 'https://aliascall.com/';
+
+  /* 선물로 살 수 있는 상품 — 값은 aliascall-web-pay 의 SKUS 와 같아야 합니다 */
+  var G = [
+    ['🚗 가림콜', [
+      ['ac_plan_emergency_12m', '긴급 이용권 1년', 2200, '번호판 · 물건 QR 연락 · 1회용 임시연락처. 받는 분의 긴급 이용 기간이 1년 늘어요.'] ]],
+    ['💚 가림콜 회선 — 받는 분 이름으로 새 회선이 열려요', [
+      ['ac_plan_basic_3m', '일반 이용권(2인) 3개월 +1개월', 9900, '정해진 한 사람과 번호 없이 대화 · 통화하는 새 회선. 긴급 이용권 기능도 함께.'],
+      ['ac_plan_basic_6m', '일반 이용권(2인) 6개월 +1개월', 17000, '위와 같고 7개월.'],
+      ['ac_plan_basic_12m', '일반 이용권(2인) 12개월 +1개월', 29000, '위와 같고 13개월.'],
+      ['ac_plan_premium_3m', '프리미엄 이용권(4인) 3개월 +1개월', 16000, '네 명이 함께 쓰는 새 회선. 가족 · 작은 팀에 좋아요.'],
+      ['ac_plan_premium_6m', '프리미엄 이용권(4인) 6개월 +1개월', 28000, '위와 같고 7개월.'],
+      ['ac_plan_premium_12m', '프리미엄 이용권(4인) 12개월 +1개월', 48000, '위와 같고 13개월.'] ]],
+    ['🚙 바로카', [
+      ['baroka_reg', '바로카 차 등록', 2500, '차 번호로 차주에게 바로 연락. 받는 분이 차 한 대를 등록할 수 있는 권 1장(기한 없음).'],
+      ['baroka_g20', '바로카 갤러리 20칸', 1100, '차 사진 · 서류를 모아 두는 칸(기한 없음).'],
+      ['baroka_g60', '바로카 갤러리 60칸', 2200, '60칸까지(기한 없음).'] ]],
+    ['🏪 단골창구 — 받는 분이 연 창구에 붙어요', [
+      ['dangol_1y', '단골창구 기본형 1년', 9900, '가게 문의 창구. 받는 분이 먼저 dangol.org 에서 창구를 열어 두셔야 해요(처음 7일 무료).'],
+      ['dangol_plus_1y', '단골창구 실용형 1년', 19800, '기본형 + 한 달 음성 600분 · 영상 50분 · 보관 3GB.'],
+      ['dangol_premium_1y', '단골창구 프리미엄형 1년', 33000, '기본형 + 한 달 음성 600분 · 영상 100분 · 보관 6GB.'] ]]
+  ];
+  var INFO = {}; G.forEach(function(g){ g[1].forEach(function(p){ INFO[p[0]] = { name: p[1], price: p[2], what: p[3] }; }); });
+  function won(n){ return Number(n).toLocaleString('ko-KR') + '원'; }
+  function nm(sku){ return (INFO[sku] && INFO[sku].name) || ({ dantok_room_1y: '단톡방 방 이용 1년' })[sku] || sku; }
+  function fmt(c){ c = String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); return c.replace(/(.{4})(?=.)/g, '$1-'); }
+  function link(c){ return SITE + 'aliascall_gift.html?c=' + String(c || '').replace(/[^0-9A-Za-z]/g, ''); }
+  function shareGift(code, sku, sender){
+    var text = '🎁 ' + (sender ? sender + '님이 ' : '') + '「' + nm(sku) + '」을 선물했어요.\n링크를 열고 로그인한 뒤 「내 계정에 붙이기」를 누르세요.\n선물 번호: ' + fmt(code);
+    if (window.WShare) WShare.open({ title: '선물 보내기', text: text, url: link(code) });
+    else copy(text + '\n' + link(code));
+  }
+  async function copy(t){ try { await navigator.clipboard.writeText(t); toast('복사했어요.'); } catch (e) { prompt('길게 눌러 복사해 주세요', t); } }
+  async function session(){ try { return (await sb.auth.getSession()).data.session; } catch (e) { return null; } }
+  function loginGo(){ location.href = 'aliascall_my_account.html?next=' + encodeURIComponent('aliascall_gift.html' + location.search); }
+  async function fn(body){
+    var s = await session(); if (!s) { loginGo(); throw new Error('login'); }
+    var r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token }, body: JSON.stringify(body) });
+    var d = {}; try { d = await r.json(); } catch (e) {}
+    if (!r.ok && !d.error) d.error = '서버에 연결하지 못했어요.'; return d;
+  }
+  async function rpc(name, args){ var r = await sb.rpc(name, args || {}); if (r.error) throw r.error; return r.data; }
+  var ERR = { no_gift: '선물 번호를 찾지 못했어요. 번호를 다시 확인해 주세요.', used: '이미 받은 선물이에요.', canceled: '취소된 선물이에요.',
+    busy: '지금 받는 중이에요. 잠시 뒤 다시 확인해 주세요.', not_mine: '내가 산 선물만 대신 붙일 수 있어요.', no_user: '그 닉네임(아이디)의 계정을 찾지 못했어요.',
+    use_dantok: '단톡방 선물이에요. dantok.kr 에서 받아 주세요.', empty: '받는 분이 누구신지 한 줄 적어 주세요.' };
+  function errText(e){ return ERR[e] || e || '다시 시도해 주세요.'; }
+
+  /* 🛠 대신 붙여 주기 · 위브에 맡기기 */
+  function installBox(code){
+    return '<section class="card"><h2>🛠 받는 분이 어려워하시면 — 대신 붙여 드려요</h2>' +
+      '<p class="cov">받는 분의 <b>가림콜 · 바로카 닉네임</b>을 알면 지금 바로 그분 계정에 붙여 드려요. 받는 분은 아무것도 안 하셔도 돼요.</p>' +
+      '<label class="f">받는 분 닉네임(로그인 이름)<input class="t" id="iid" maxlength="30" autocapitalize="none" placeholder="예: 하늘차주"></label>' +
+      '<button class="btn" type="button" id="igo">지금 붙여 주기</button>' +
+      '<div style="border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px"><b>닉네임을 모르시면 → 🛠 위브에 맡기기</b>' +
+      '<p class="cov">받는 분을 알아볼 내용을 적어 주시면 위브 고객센터가 확인해서 붙여 드려요. 받는 분의 전화번호 · 주민번호는 적지 마세요.</p>' +
+      '<textarea class="t" id="imemo" maxlength="240" rows="3" placeholder="예: 아버지, 가림콜 앱에 「김씨 아빠」로 가입하셨어요"></textarea>' +
+      '<label class="f">확인이 필요할 때 연락받을 내 이메일 · 카카오톡 아이디 (선택)<input class="t" id="iwho" maxlength="60" autocapitalize="none"></label>' +
+      '<button class="btn gift" type="button" id="ireq">🛠 위브에 맡기기</button></div></section>';
+  }
+  function wireInstall(code){
+    $('igo').onclick = async function(){
+      var b = this, id = $('iid').value.trim(); if (!id) return toast('받는 분 닉네임을 적어 주세요.');
+      b.disabled = true;
+      try { var r = await fn({ action: 'gift_install', code: code, login: id });
+        if (!r || !r.ok) { toast(errText(r && r.error)); b.disabled = false; return; }
+        toast('붙였어요! 받는 분 계정에서 바로 쓸 수 있어요.'); setTimeout(function(){ location.href = 'aliascall_gift.html?mine=1'; }, 1500);
+      } catch (e) { b.disabled = false; }
+    };
+    $('ireq').onclick = async function(){
+      var b = this, memo = $('imemo').value.trim(), who = $('iwho').value.trim(); if (!memo) return toast(ERR.empty);
+      b.disabled = true;
+      try { var r = await rpc('dt_gift_request', { p_code: code, p_room_code: '', p_user_id: '', p_memo: memo + (who ? ' [연락: ' + who + ']' : '') });
+        if (!r || !r.ok) { toast(errText(r && r.error)); b.disabled = false; return; }
+        toast('맡겼어요. 위브 고객센터가 확인해서 붙여 드릴게요.');
+      } catch (e) { toast(e.message || String(e)); b.disabled = false; }
+    };
+  }
+
+  /* ── 사기 ── */
+  async function buyView(sku){
+    if (IN_APP) {
+      V.innerHTML = '<section class="card"><h2>🎁 선물은 웹에서 사요</h2><p class="cov">앱 안에서는 선물을 살 수 없어요. 휴대폰 인터넷(크롬 · 사파리 등)에서 <b>aliascall.com/aliascall_gift.html</b> 을 열어 주세요.</p><button class="btn g" type="button" id="cp">주소 복사</button></section>';
+      $('cp').onclick = function(){ copy(SITE + 'aliascall_gift.html'); }; return;
+    }
+    if (!INFO[sku]) sku = 'ac_plan_emergency_12m';
+    var s = await session();
+    V.innerHTML = '<section class="card"><h2>무엇을 선물할까요?</h2><div class="prod" id="prod">' + G.map(function(g){
+        return '<div class="grp">' + esc(g[0]) + '</div>' + g[1].map(function(p){ return '<button type="button" data-k="' + p[0] + '"><span>' + esc(p[1]) + '</span><b>' + won(p[2]) + '</b></button>'; }).join(''); }).join('') +
+      '</div><p class="cov" id="what"></p></section>' +
+      '<section class="card"><h2>보내는 마음</h2>' +
+      '<label class="f">받는 분께 보일 내 이름<input class="t" id="snd" maxlength="20" placeholder="예: 큰딸 · 김사장"></label>' +
+      '<label class="f">한마디 (선택)<textarea class="t" id="msg" maxlength="200" rows="3" placeholder="예: 아빠 차에 붙여 두세요!"></textarea></label>' +
+      '<label class="easy"><input type="checkbox" id="easy"><span><b>🛠 받는 분이 휴대폰을 잘 못 다루세요</b><br><small>체크하면 결제 뒤 위브 고객센터가 받는 분 계정에 <b>대신 붙여 드려요</b>.</small></span></label>' +
+      '<div id="easyBox" hidden style="display:flex;flex-direction:column;gap:10px">' +
+      '<label class="f">받는 분이 누구신지 · 어떻게 가입하셨는지<textarea class="t" id="eMemo" maxlength="200" rows="3" placeholder="예: 아버지, 가림콜에 「김씨 아빠」로 가입"></textarea></label>' +
+      '<label class="f">아시면 — 받는 분 닉네임 (선택)<input class="t" id="eKey" maxlength="30" autocapitalize="none"></label>' +
+      '<label class="f">확인이 필요할 때 연락받을 내 이메일 · 카카오톡 아이디 (선택)<input class="t" id="eWho" maxlength="60" autocapitalize="none"></label>' +
+      '<p class="hint">받는 분의 전화번호 · 주민번호는 적지 마세요. 적어 주신 내용은 이 선물을 붙이는 데만 씁니다.</p></div>' +
+      '<button class="btn gift" type="button" id="go">' + (s ? '🎁 선물 사기' : '🔑 로그인하고 선물 사기') + '</button>' +
+      '<p class="hint">카드로 결제하면 <b>선물 번호와 링크</b>가 나와요. 카카오톡 · 문자로 보내면 받는 분이 열어 로그인하고 「내 계정에 붙이기」를 누릅니다. 산 분께는 붙지 않아요. 자동 결제 없음. 받기 전에는 고객센터에서 취소할 수 있어요.</p></section>' +
+      '<a class="btn g" href="aliascall_gift.html?mine=1">📜 내가 보낸 선물</a>' +
+      '<a class="btn g" href="https://dantok.kr/gift.html">💬 단톡방 이용권 선물은 여기 ›</a>';
+    function pick(k){ sku = k; V.querySelectorAll('#prod [data-k]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-k') === k); }); $('what').textContent = INFO[k].what; }
+    V.querySelectorAll('#prod [data-k]').forEach(function(b){ b.onclick = function(){ pick(b.getAttribute('data-k')); }; });
+    pick(sku);
+    $('easy').onchange = function(){ $('easyBox').hidden = !this.checked; };
+    try { $('snd').value = localStorage.getItem('ac_gift_sender') || ''; } catch (e) {}
+    $('go').onclick = async function(){
+      if (!(await session())) return loginGo();
+      var snd = $('snd').value.trim(), b = this; if (!snd) { toast('받는 분께 보일 이름을 적어 주세요.'); return; }
+      var easy = $('easy').checked;
+      if (easy && !$('eMemo').value.trim() && !$('eKey').value.trim()) { toast('받는 분이 누구신지 한 줄만 적어 주세요.'); return; }
+      try {
+        localStorage.setItem('ac_gift_sender', snd);
+        if (easy) localStorage.setItem('ac_gift_req', JSON.stringify({ memo: $('eMemo').value.trim(), key: $('eKey').value.trim(), who: $('eWho').value.trim(), at: Date.now() }));
+        else localStorage.removeItem('ac_gift_req');
+      } catch (e) {}
+      if (!window.ACWeb) return toast('결제 창을 열지 못했어요. 새로 고친 뒤 다시 눌러 주세요.');
+      b.disabled = true;
+      try { await ACWeb.inicis(sb, sku, { gift: true, sender: snd, message: $('msg').value.trim() }, { buyername: snd, buyertel: '', buyeremail: '' }); } catch (e) { toast(String(e.message || e)); }
+      b.disabled = false;
+    };
+  }
+
+  /* ── 결제 뒤 ── */
+  async function madeView(code){
+    var g = null; try { g = await rpc('dt_gift_peek', { p_code: code }); } catch (e) {}
+    if (!g || !g.ok) { V.innerHTML = '<section class="card"><h2>🔎 선물 번호를 아직 찾지 못했어요</h2><p class="cov">결제를 마치셨다면 잠시 뒤 「내가 보낸 선물」에서 번호를 볼 수 있어요.</p><a class="btn" href="aliascall_gift.html?mine=1">📜 내가 보낸 선물</a></section>'; return; }
+    if (g.status !== 'paid') { V.innerHTML = '<section class="card"><h2>' + (g.status === 'redeemed' ? '✅ 이미 받은 선물이에요' : g.status === 'claiming' ? '⏳ 받는 중이에요' : '취소된 선물이에요') + '</h2><a class="btn g" href="aliascall_gift.html?mine=1">📜 내가 보낸 선물</a></section>'; return; }
+    V.innerHTML = '<section class="gcard"><div class="big">🎁</div><h2>선물이 준비됐어요</h2><div>' + esc(nm(g.sku)) + '</div></section>' +
+      '<section class="card" id="asked" hidden style="border:2px solid var(--gift)"><h2>🛠 위브에 맡겼어요</h2><p class="cov">고객센터가 받는 분을 확인해서 <b>대신 붙여 드릴게요</b>. 받는 분께 링크를 따로 보내지 않으셔도 돼요.</p></section>' +
+      '<section class="card"><p class="cov">아래 <b>보내기</b>로 받는 분께 링크를 보내 주세요. 받는 분이 열고 로그인해서 「내 계정에 붙이기」를 누르면 끝이에요.</p>' +
+      '<div class="code">' + esc(fmt(code)) + '</div><button class="btn gift" type="button" id="sh">📤 카카오톡 · 문자로 보내기</button><button class="btn g" type="button" id="cp">🔗 링크 복사</button>' +
+      '<p class="hint">번호를 아는 사람은 누구나 받을 수 있으니 받을 분께만 보내 주세요.</p></section>' + installBox(code) +
+      '<a class="btn g" href="aliascall_gift.html?mine=1">📜 내가 보낸 선물</a>';
+    $('sh').onclick = function(){ shareGift(code, g.sku, g.sender); };
+    $('cp').onclick = function(){ copy(link(code)); };
+    wireInstall(code);
+    var req = null; try { req = JSON.parse(localStorage.getItem('ac_gift_req') || 'null'); } catch (e) {}
+    if (req && Date.now() - (req.at || 0) < 3 * 3600e3) {
+      try {
+        var rr = await rpc('dt_gift_request', { p_code: code, p_room_code: '', p_user_id: req.key || '', p_memo: (req.memo || '') + (req.key ? ' [닉네임: ' + req.key + ']' : '') + (req.who ? ' [연락: ' + req.who + ']' : '') });
+        if (rr && rr.ok) { localStorage.removeItem('ac_gift_req'); $('asked').hidden = false; }
+      } catch (e) {}
+    }
+  }
+
+  /* ── 받기 ── */
+  async function getView(code){
+    var g = null; try { g = await rpc('dt_gift_peek', { p_code: code }); } catch (e) {}
+    if (!g || !g.ok) { V.innerHTML = '<section class="card"><h2>🔎 ' + esc(ERR.no_gift) + '</h2>' + codeBox() + '</section>'; wireCode(); return; }
+    if (/^dantok_/.test(g.sku)) { location.replace('https://dantok.kr/gift.html?c=' + encodeURIComponent(code)); return; }
+    var head = '<section class="gcard"><div class="big">🎁</div><h2>' + esc(g.sender ? g.sender + '님의 선물' : '이용권 선물') + '</h2><div style="font-weight:800;font-size:17px">' + esc(nm(g.sku)) + '</div>' +
+      (g.message ? '<div class="msg">' + esc(g.message) + '</div>' : '') + '</section>';
+    if (g.status === 'redeemed') { V.innerHTML = head + '<section class="card"><h2>' + (g.got ? '✅ 이미 받으셨어요' : '이미 받은 선물이에요') + '</h2></section>'; return; }
+    if (g.status !== 'paid') { V.innerHTML = head + '<section class="card"><h2>' + esc(g.status === 'claiming' ? ERR.busy : ERR.canceled) + '</h2></section>'; return; }
+    if (IN_APP && IOS) {
+      V.innerHTML = head + '<section class="card"><h2>웹에서 받아 주세요</h2><p class="cov">아이폰 앱 안에서는 선물을 받을 수 없어요. 사파리에서 이 링크를 열고, 앱과 같은 닉네임 · 비밀번호로 로그인해 받아 주세요.</p><div class="code">' + esc(fmt(code)) + '</div><button class="btn g" type="button" id="cp">🔗 링크 복사</button></section>';
+      $('cp').onclick = function(){ copy(link(code)); }; return;
+    }
+    var s = await session();
+    if (!s) {
+      V.innerHTML = head + '<section class="card"><p class="cov">' + esc((INFO[g.sku] || {}).what || '') + '</p><p class="cov">앱에서 쓰시는 <b>닉네임 · 비밀번호로 로그인</b>하면 그 계정에 붙어요. (가림콜 · 바로카 · 단골창구는 같은 계정이에요)</p>' +
+        '<button class="btn" type="button" id="li">🔑 로그인하고 받기</button><p class="hint">처음이시면 로그인 화면에서 가입하실 수 있어요(전화번호 · 이메일은 받지 않아요).</p></section>';
+      $('li').onclick = loginGo; return;
+    }
+    var desks = [];
+    if (/^dangol_/.test(g.sku)) { try { desks = (await rpc('dg_owner_desks')) || []; } catch (e) {} }
+    var line = /^ac_plan_(basic|premium)/.test(g.sku);
+    V.innerHTML = head + '<section class="card"><p class="cov">' + esc((INFO[g.sku] || {}).what || '') + '</p>' +
+      (/^dangol_/.test(g.sku) ? (desks.length ? '<h2>어느 창구에 붙일까요?</h2><div class="pick">' + desks.map(function(d, i){
+          return '<label><input type="radio" name="d" value="' + esc(d.id) + '"' + (i ? '' : ' checked') + '><span><b>🏪 ' + esc(d.name || '내 창구') + '</b><br><small class="hint">' + (d.live ? '이용 중' : '기간 끝') + (d.until ? ' · ' + new Date(d.until).toLocaleDateString('ko-KR') + '까지' : '') + '</small></span></label>'; }).join('') + '</div>'
+        : '<p class="cov">아직 단골창구가 없어요. 먼저 <b>dangol.org</b> 에서 창구를 연 뒤(처음 7일 무료) 이 링크를 다시 열어 주세요.</p><a class="btn g" href="https://dangol.org/dangol_owner.html">🏪 단골창구 열기</a>') : '') +
+      (line ? '<label class="f">새 회선 이름 (선택)<input class="t" id="ln" maxlength="30" placeholder="예: 우리 가족 · 아내와"></label>' : '') +
+      (/^dangol_/.test(g.sku) && !desks.length ? '' : '<button class="btn gift" type="button" id="take">🎁 내 계정에 붙이기</button>') +
+      '<p class="hint">받는 계정: ' + esc(String(s.user.email || '').indexOf('@guest.aliascall.internal') > 0 ? decodeURIComponent(s.user.email.split('@')[0]) : (s.user.email || '내 계정')) + '</p></section>';
+    if (!$('take')) return;
+    $('take').onclick = async function(){
+      var b = this, opts = {};
+      var d = V.querySelector('input[name=d]:checked'); if (d) opts.usageTargetId = d.value;
+      if ($('ln')) opts.lineName = $('ln').value.trim();
+      b.disabled = true;
+      try {
+        var r = await fn({ action: 'gift_redeem', code: code, opts: opts });
+        if (!r || !r.ok) { toast(errText(r && r.error)); b.disabled = false; return; }
+        var done = r.kind === 'emergency' ? '긴급 이용 기간이 1년 늘었어요.' : r.kind === 'line' ? '새 회선이 열렸어요. 함께 쓸 분을 초대해 주세요.' :
+                   r.kind === 'baroka' ? '바로카 권이 생겼어요. 바로카에서 차를 등록하거나 갤러리를 늘려 쓰세요.' : r.kind === 'dangol' ? '단골창구 기간이 늘었어요.' : '붙였어요!';
+        var go = r.kind === 'baroka' ? 'https://baroka.kr/my.html' : r.kind === 'dangol' ? 'https://dangol.org/dangol_owner.html' : r.kind === 'line' && r.inviteToken ? 'aliascall_my_account.html' : 'aliascall_my_account.html';
+        V.innerHTML = head + '<section class="card" style="text-align:center;align-items:center"><div style="font-size:52px">🎉</div><h2>받았어요!</h2><p class="cov">' + esc(done) + '</p><a class="btn" href="' + go + '" style="align-self:stretch">바로 가기</a></section>';
+      } catch (e) { b.disabled = false; }
+    };
+  }
+
+  function codeBox(){ return '<label class="f">선물 번호<input class="t" id="cin" maxlength="20" autocapitalize="characters" placeholder="예: ABCD-EFGH-JKMN"></label><button class="btn" type="button" id="cgo">선물 열기</button>'; }
+  function wireCode(){ $('cgo').onclick = function(){ var c = $('cin').value.replace(/[^0-9A-Za-z]/g, ''); if (c.length < 12) return toast('번호 12자리를 넣어 주세요.'); location.href = link(c); }; }
+
+  async function mineView(){
+    if (!(await session())) { V.innerHTML = '<section class="card"><h2>📜 내가 보낸 선물</h2><p class="cov">로그인하면 보여요.</p><button class="btn" id="li">🔑 로그인</button></section>'; $('li').onclick = loginGo; return; }
+    var list = []; try { list = (await rpc('dt_my_gifts')) || []; } catch (e) {}
+    list = list.filter(function(x){ return !/^dantok_/.test(x.sku); });
+    V.innerHTML = '<section class="card"><h2>📜 내가 보낸 선물</h2>' + (list.length ? list.map(function(x){
+      return '<div class="row"><b>' + esc(nm(x.sku)) + '</b><small class="hint">' + new Date(x.created_at).toLocaleDateString('ko-KR') + ' · ' +
+        (x.status === 'redeemed' ? '✅ ' + (x.installed_by === 'staff' ? '위브가 대신 붙였어요' : x.installed_by === 'buyer' ? '내가 대신 붙였어요' : '받으셨어요') : x.status === 'paid' ? '⏳ 아직 안 받았어요' + (x.req_at ? ' · 🛠 위브에 맡김' : '') : x.status === 'claiming' ? '받는 중' : '취소') + '</small>' +
+        '<div class="code" style="font-size:18px">' + esc(fmt(x.code)) + '</div>' +
+        (x.status === 'paid' ? '<button class="btn g" type="button" data-c="' + esc(x.code) + '" data-s="' + esc(x.sku) + '">📤 다시 보내기</button><a class="btn g" href="aliascall_gift.html?made=' + esc(x.code) + '">🛠 대신 붙여 주기</a>' : '') + '</div>';
+    }).join('') : '<p class="hint">아직 보낸 선물이 없어요.</p>') + (IN_APP ? '' : '<a class="btn gift" href="aliascall_gift.html">🎁 선물 사기</a>') + '</section>';
+    V.querySelectorAll('[data-c]').forEach(function(b){ b.onclick = function(){ shareGift(b.getAttribute('data-c'), b.getAttribute('data-s'), localStorage.getItem('ac_gift_sender') || ''); }; });
+  }
+
+  if (q.get('webpaid') === '0') V.innerHTML = '<section class="card" style="text-align:center;align-items:center"><div style="font-size:52px">😥</div><h2>결제를 마치지 못했어요</h2><p class="cov">' + esc(q.get('msg') || '다시 시도해 주세요.') + '</p><a class="btn" href="aliascall_gift.html" style="align-self:stretch">다시 고르기</a></section>';
+  else if (q.get('made')) madeView(q.get('made'));
+  else if (q.get('c')) getView(q.get('c'));
+  else if (q.has('mine')) mineView();
+  else if (q.has('got')) { V.innerHTML = '<section class="card"><h2>🎁 선물 번호 넣기</h2>' + codeBox() + '</section>'; wireCode(); }
+  else buyView(q.get('sku'));
+})();
+</script>
+</body>
+</html>
