@@ -41,6 +41,13 @@ td button{ border:1px solid var(--line); background:#fff; border-radius:8px; pad
 <main>
 <div class="err" id="err"></div>
 <div class="cards" id="cards"></div>
+<!-- 🎁🛠 2026-12-24 선물 발송 · 장착 서비스 — 산 분이 「위브에 맡기기」한 선물을 받는 분 방 · 아이디에 붙임 (baroka/sql/69_dantok_gift.sql) -->
+<div class="tbl" style="padding:12px 14px;margin-bottom:12px" id="giftBox">
+  <b style="font-size:15px">🎁 선물 대신 붙이기 (발송 · 장착 서비스)</b> <span class="small" id="giftCnt"></span>
+  <p class="small" style="margin:4px 0 8px">산 분이 맡긴 선물입니다. 메모를 보고 받는 분 방의 <b>초대 코드</b>(방 상품) 또는 <b>단톡방 아이디</b>(갤러리 · 방 이용 1년)를 넣고 [붙이기]. 전화로 요청받은 선물은 맨 아래 칸에 선물 번호를 넣어 붙입니다.</p>
+  <div id="giftList" class="small">불러오는 중…</div>
+  <div class="bar" style="margin:10px 0 0"><input id="gCode" placeholder="선물 번호 12자"><input id="gRoom" placeholder="방 초대 코드"><input id="gId" placeholder="단톡방 아이디"><button type="button" id="gGo">붙이기</button></div>
+</div>
 <div class="bar" id="kbar"><button type="button" class="on" data-k="">모든 앱</button><button type="button" data-k="dantok">💬 단톡방</button><button type="button" data-k="yaja">🗣 야자타임공화국</button><button type="button" data-k="boss">👑 BOSS공화국</button><span class="small" id="knote"></span></div>
 <div class="bar"><button type="button" class="on" data-f="rep">🚩 신고 들어온 방</button><button type="button" data-f="active">운영 중</button><button type="button" data-f="blocked">멈춤</button><button type="button" data-f="">전체</button>
 <input id="q" placeholder="방 이름 · 코드 · 방장 찾기"><span class="small" id="cnt"></span></div>
@@ -65,7 +72,7 @@ async function load(){
     .concat(['dantok', 'yaja', 'boss'].map((k) => { const b = (t.by_kind || {})[k]; return [KN[k] + ' 방', b ? b.rooms + '개 · 운영 ' + b.active : (t.by_kind ? '0개' : '—')]; }))
     .map((c) => '<div class="card"><div class="k">' + c[0] + '</div><div class="v">' + c[1] + '</div></div>').join('');
   el('knote').textContent = t.by_kind ? '' : '※ 가림 서버에서 35_admin_yaja_boss.sql 을 Run 하면 방 종류로 나눠 볼 수 있습니다.';
-  paint();
+  paint(); gifts();
   try { if (parent !== window) parent.postMessage({ type: 'weave_dt', reports: t.reports }, 'https://aliascall.com'); } catch (x) {}
 }
 function paint(){
@@ -91,6 +98,32 @@ el('tb').addEventListener('click', async (e) => { const b = e.target.closest('bu
 document.querySelectorAll('#kbar [data-k]').forEach((b) => b.onclick = () => { document.querySelectorAll('#kbar [data-k]').forEach((x) => x.classList.toggle('on', x === b)); K = b.dataset.k; paint(); });
 document.querySelectorAll('.bar [data-f]').forEach((b) => b.onclick = () => { document.querySelectorAll('.bar [data-f]').forEach((x) => x.classList.toggle('on', x === b)); F = b.dataset.f; paint(); });
 el('q').oninput = paint; el('reload').onclick = load;
+
+/* 🎁🛠 선물 대신 붙이기 */
+const GN = { dantok_room_1y: '방 이용 1년', dantok_room_10g: '방 저장 +10GB', dantok_voice_300: '방 음성 +300분', dantok_video_100: '방 영상 +100분', dantok_gal_5g: '내 갤러리 5GB', dantok_gal_15g: '내 갤러리 15GB' };
+const GE = { no_room: '그 초대 코드의 방이 없습니다', no_user: '그 아이디가 없습니다', need_user: '갤러리는 아이디가 필요합니다', need_room: '방 초대 코드가 필요합니다(방 이용 1년은 아이디만으로도 됨)', not_member: '그 아이디는 그 방 사람이 아닙니다', used: '이미 받은 선물', no_gift: '없는 선물 번호', canceled: '취소된 선물' };
+async function gifts(){
+  const r = await SB().rpc('admin_dt_gifts');
+  if (r.error) { el('giftList').textContent = /admin_dt_gifts|function/.test(r.error.message) ? '가림 서버에서 69_dantok_gift.sql 을 Run 하면 보입니다.' : r.error.message; return; }
+  const L = r.data || [], wait = L.filter((g) => g.status === 'paid');
+  el('giftCnt').textContent = '· 기다리는 것 ' + wait.length + '건';
+  el('giftList').innerHTML = L.length ? '<table style="min-width:760px"><tr><th>맡긴 날</th><th>상품 · 보낸 분</th><th>받는 분 정보</th><th>상태 · 붙이기</th></tr>' + L.map((g) =>
+    '<tr><td>' + kst(g.req_at) + '</td><td><b>' + esc(GN[g.sku] || g.sku) + '</b><br>' + esc(g.sender || '') + '<br><span class="small">' + esc(g.code) + '</span></td>' +
+    '<td>' + (g.room_code ? '방 코드 <b>' + esc(g.room_code) + '</b><br>' : '') + (g.user_id ? '아이디 <b>' + esc(g.user_id) + '</b><br>' : '') + esc(g.memo || '') + '</td>' +
+    '<td>' + (g.status === 'paid'
+      ? '<input data-r="' + esc(g.code) + '" value="' + esc(g.room_code || '') + '" placeholder="방 코드" style="width:90px"> <input data-u="' + esc(g.code) + '" value="' + esc(g.user_id || '') + '" placeholder="아이디" style="width:110px"> <button data-g="' + esc(g.code) + '">붙이기</button>'
+      : '✅ ' + (g.installed_by === 'staff' ? '위브가 붙임' : g.installed_by === 'buyer' ? '산 분이 붙임' : '받는 분이 받음') + ' ' + kst(g.redeemed_at)) + '</td></tr>').join('') + '</table>' : '맡긴 선물이 없습니다.';
+}
+async function install(code, room, id){
+  const r = await SB().rpc('dt_gift_install', { p_code: code, p_room_code: room || null, p_user_id: id || null });
+  if (r.error) return alertBox(r.error.message);
+  if (!r.data || !r.data.ok) return alertBox('붙이지 못했습니다: ' + (GE[r.data && r.data.error] || (r.data && r.data.error) || ''));
+  alertBox(''); alert('붙였습니다: ' + (r.data.room ? '「' + r.data.room + '」 방' : r.data.what === 'room_credit' ? '미리 산 이용권' : '갤러리'));
+  gifts();
+}
+el('giftList').addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (!b) return; const c = b.dataset.g;
+  install(c, (document.querySelector('[data-r="' + c + '"]') || {}).value, (document.querySelector('[data-u="' + c + '"]') || {}).value); });
+el('gGo').onclick = () => { const c = el('gCode').value.replace(/[^0-9A-Za-z]/g, ''); if (c.length < 12) return alertBox('선물 번호 12자를 넣어 주세요.'); install(c, el('gRoom').value, el('gId').value); };
 
 const FN_URL = "https://qmwaraittiurkynszjts.supabase.co", ANON_KEY = () => "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y";
 const sb = window.supabase.createClient(FN_URL, ANON_KEY(), { auth: { storageKey: 'aliascall-admin-auth' } });
