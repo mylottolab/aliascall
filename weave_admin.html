@@ -139,12 +139,12 @@ td a:hover{text-decoration:underline}
     { id:'pl', name:'PaperLotto 서버', note:'PaperLotto 관리자 계정' },
     { id:'cs', name:'첫소절 서버', note:'첫소절 관리자 계정' } ];
 
-  /* ── 14개 앱 ──  g / a = 구글 · 애플 기본 상태(2026-12-24 기준: 애플 심사 중 = 와파 · 한국전통운세, 눌러서 바꾸면 이 브라우저에 저장)
+  /* ── 14개 앱 ──  g / a = 구글 · 애플 기본 상태(2026-12-25 기준: 애플 심사 중 = 한국전통운세, 와파 상품 추가 승인 · 출시, 눌러서 바꾸면 이 브라우저에 저장)
         상태: live 출시 · review 심사 중 · prep 준비 · reject 반려 · none 없음 */
   var APPS = [
     { id:'ppo', name:'폰플러스원', em:'📱', c:'#2B4FD8', srv:'bu', site:'phoneplusone.com', pkg:'com.weaveapp.phoneplusone', g:'review', a:'live',
       pages:[ { n:'요금제 · 결제 · 선물', u: BU + 'ppo_admin.html' } ] },
-    { id:'wafa', name:'와파', em:'📶', c:'#1E8C7C', srv:'bu', site:'wafa.kr', pkg:'com.weaveapp.wafa', g:'live', a:'review',
+    { id:'wafa', name:'와파', em:'📶', c:'#1E8C7C', srv:'bu', site:'wafa.kr', pkg:'com.weaveapp.wafa', g:'live', a:'live',
       pages:[ { n:'가입 · 구독 · 번호 · 결제', u: BU + 'wafa_admin.html' }, { n:'🎁 선물 대신 붙이기', u: BU + 'ppo_admin.html' } ] },
     { id:'baronu', name:'바로너', em:'🙋', c:'#0E7C86', srv:'bu', site:'baronu.kr', pkg:'com.weaveapp.baronu', g:'live', a:'live',
       pages:[ { n:'일일 통계', u: BU + 'burum_admin_stats.html' }, { n:'가입자 · 결제', u: BU + 'burum_admin_members.html' }, { n:'이용권 주기', u: BU + 'alias_admin.html' }, { n:'🎁 선물 대신 붙이기', u: BU + 'ppo_admin.html' } ] },
@@ -223,7 +223,7 @@ td a:hover{text-decoration:underline}
 
   /* ── 스토어 상태 (이 브라우저에 저장) ── */
   var STL = { live:'출시', review:'심사 중', prep:'준비', reject:'반려', none:'—' }, STO = ['live', 'review', 'prep', 'reject', 'none'];
-  var STK = 'weave_admin_store_v3', STV = ls.get(STK, {});
+  var STK = 'weave_admin_store_v4', STV = ls.get(STK, {});
   function stv(a, s){ return (STV[a.id] && STV[a.id][s]) || a[s]; }
 
   /* ── 알림 숫자 (자식 화면이 보내옴) ── */
