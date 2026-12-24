@@ -108,6 +108,7 @@ async function gifts(){
   const r = await SB().rpc('admin_dt_gifts');
   if (r.error) { el('giftList').textContent = /admin_dt_gifts|function/.test(r.error.message) ? '가림 서버에서 69_dantok_gift.sql 을 Run 하면 보입니다.' : r.error.message; return; }
   const L = r.data || [], wait = L.filter((g) => g.status === 'paid');
+  try { if (parent !== window) parent.postMessage({ type: 'weave_gift', src: 'ac', wait: wait.length }, 'https://aliascall.com'); } catch (x) {}
   el('giftCnt').textContent = '· 기다리는 것 ' + wait.length + '건';
   el('giftList').innerHTML = L.length ? '<table style="min-width:760px"><tr><th>맡긴 날</th><th>상품 · 보낸 분</th><th>받는 분 정보</th><th>상태 · 붙이기</th></tr>' + L.map((g) =>
     '<tr><td>' + kst(g.req_at) + '</td><td><b>' + esc(GN[g.sku] || g.sku) + '</b><br>' + esc(g.sender || '') + '<br><span class="small">' + esc(g.code) + '</span></td>' +
