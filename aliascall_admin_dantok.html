@@ -100,7 +100,7 @@ document.querySelectorAll('.bar [data-f]').forEach((b) => b.onclick = () => { do
 el('q').oninput = paint; el('reload').onclick = load;
 
 /* 🎁🛠 선물 대신 붙이기 */
-const GN = { ac_plan_emergency_12m: '가림콜 긴급 1년', ac_plan_basic_3m: '가림콜 일반 3개월', ac_plan_basic_6m: '가림콜 일반 6개월', ac_plan_basic_12m: '가림콜 일반 12개월',
+const GN = { dangolbang_room_1y: '단골방 기본형 1년', dangolbang_plus_1y: '단골방 실용형 1년', dangolbang_premium_1y: '단골방 프리미엄형 1년', ac_plan_emergency_12m: '가림콜 긴급 1년', ac_plan_basic_3m: '가림콜 일반 3개월', ac_plan_basic_6m: '가림콜 일반 6개월', ac_plan_basic_12m: '가림콜 일반 12개월',
   ac_plan_premium_3m: '가림콜 프리미엄 3개월', ac_plan_premium_6m: '가림콜 프리미엄 6개월', ac_plan_premium_12m: '가림콜 프리미엄 12개월', baroka_reg: '바로카 차 등록', baroka_g20: '바로카 갤러리 20칸', baroka_g60: '바로카 갤러리 60칸',
   dangol_1y: '단골창구 기본형 1년', dangol_plus_1y: '단골창구 실용형 1년', dangol_premium_1y: '단골창구 프리미엄형 1년', dantok_room_1y: '방 이용 1년', dantok_room_10g: '방 저장 +10GB', dantok_voice_300: '방 음성 +300분', dantok_video_100: '방 영상 +100분', dantok_gal_5g: '내 갤러리 5GB', dantok_gal_15g: '내 갤러리 15GB' };
 const GE = { busy: '받는 중입니다(10분 뒤 다시)', not_mine: '산 분 · 관리자만 붙일 수 있습니다', no_user: '그 아이디 · 닉네임의 계정이 없습니다', no_room: '그 초대 코드의 방이 없습니다', no_user: '그 아이디가 없습니다', need_user: '갤러리는 아이디가 필요합니다', need_room: '방 초대 코드가 필요합니다(방 이용 1년은 아이디만으로도 됨)', not_member: '그 아이디는 그 방 사람이 아닙니다', used: '이미 받은 선물', no_gift: '없는 선물 번호', canceled: '취소된 선물' };
@@ -120,10 +120,12 @@ async function install(code, room, id){
   /* 🎁 2차: 가림콜 · 바로카 · 단골창구 선물은 결제 함수가 붙입니다(닉네임 칸 = 받는 분 로그인 이름) */
   const pk = await SB().rpc('dt_gift_peek', { p_code: code });
   if (pk.data && pk.data.ok && !/^dantok_/.test(pk.data.sku)) {
-    if (!id) return alertBox('가림콜 · 바로카 · 단골창구 선물은 「아이디」 칸에 받는 분 닉네임(로그인 이름)을 넣어 주세요.');
+    const dgb = /^dangolbang_/.test(pk.data.sku), rm = (String(room || '').match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i) || [''])[0];
+    if (dgb && !rm) return alertBox('단골방 선물은 「방 코드」 칸에 그 가게 방 주소(dangolbang.kr/room.html?r=…)를 넣어 주세요.');
+    if (!dgb && !id) return alertBox('가림콜 · 바로카 · 단골창구 선물은 「아이디」 칸에 받는 분 닉네임(로그인 이름)을 넣어 주세요.');
     const { data: { session } } = await SB().auth.getSession();
     const res = await fetch(FN_URL + '/functions/v1/aliascall-web-pay', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
-      body: JSON.stringify({ action: 'gift_install', code, login: id }) });
+      body: JSON.stringify(dgb ? { action: 'gift_install', code, room: rm } : { action: 'gift_install', code, login: id }) });
     const d = await res.json().catch(() => ({}));
     if (!d.ok) return alertBox('붙이지 못했습니다: ' + (GE[d.error] || d.error || res.status));
     alertBox(''); alert('붙였습니다: ' + (GN[pk.data.sku] || pk.data.sku)); return gifts();
