@@ -146,6 +146,9 @@ td a:hover{text-decoration:underline}
       pages:[ { n:'요금제 · 결제 · 선물', u: BU + 'ppo_admin.html' } ] },
     { id:'wafa', name:'와파', em:'📶', c:'#1E8C7C', srv:'bu', site:'wafa.kr', pkg:'com.weaveapp.wafa', g:'live', a:'live',
       pages:[ { n:'가입 · 구독 · 번호 · 결제', u: BU + 'wafa_admin.html' }, { n:'🎁 선물 대신 붙이기', u: BU + 'ppo_admin.html' } ] },
+    // 🌱 2026-12-27 중고폰 부활 (rephone.kr → wafa.kr/up/) — 와파와 같은 계정 · 같은 번호 · 같은 요금. 2026-12-26 애플 · 구글 심사 제출
+    { id:'upr', name:'중고폰 부활', em:'🌱', c:'#15803D', srv:'bu', site:'rephone.kr', pkg:'com.weaveapp.usedphone', g:'review', a:'review',
+      pages:[ { n:'🌱 가입 통계(나라 · 언어)', u: BU + 'alias_upr_admin.html' }, { n:'가입 · 구독 · 번호 · 결제 (와파와 같음)', u: BU + 'wafa_admin.html' }, { n:'화면 보기', u:'https://rephone.kr/' }, { n:'🎁 선물 대신 붙이기', u: BU + 'ppo_admin.html' } ] },
     { id:'baronu', name:'바로너', em:'🙋', c:'#0E7C86', srv:'bu', site:'baronu.kr', pkg:'com.weaveapp.baronu', g:'live', a:'live',
       pages:[ { n:'일일 통계', u: BU + 'burum_admin_stats.html' }, { n:'가입자 · 결제', u: BU + 'burum_admin_members.html' }, { n:'이용권 주기', u: BU + 'alias_admin.html' }, { n:'🎁 선물 대신 붙이기', u: BU + 'ppo_admin.html' } ] },
     { id:'nureum', name:'누름', em:'🔔', c:'#2E7D32', srv:'bu', site:'burum.kr/nureum.html', pkg:'com.weaveapp.alias', g:'live', a:'live', same:'부름 앱 안',
@@ -201,7 +204,7 @@ td a:hover{text-decoration:underline}
       { id:'sp_bu', name:'부름 서버 앱', url: BU + 'burum_admin_support.html' } ]},
     { id:'safety', name:'🛡 신고 · 정지', c:'#8A2E2E', subs:[
       { id:'sf_ac', name:'가림 서버 (가림콜 · 바로카 · 단톡 · 야자 · BOSS · 단골 · 단골방)', url: AC + 'aliascall_admin_safety.html' },
-      { id:'sf_bu', name:'부름 서버 (폰플러스원 · 와파 · 부름 · 누름 · 바로너)', url: BU + 'burum_admin_safety.html' },
+      { id:'sf_bu', name:'부름 서버 (폰플러스원 · 와파 · 중고폰 부활 · 부름 · 누름 · 바로너)', url: BU + 'burum_admin_safety.html' },
       { id:'sf_dt', name:'단톡 · 야자 · BOSS 방 신고', url: AC + 'aliascall_admin_dantok.html?k=' },
       { id:'sf_dg', name:'단골창구 가게 신고', url: AC + 'aliascall_admin_dangol.html' },
       { id:'sf_dgb', name:'단골방 신고 · 정지 · 방 멈춤', url: AC + 'aliascall_admin_dangolbang.html' } ]},
