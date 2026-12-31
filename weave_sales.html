@@ -146,7 +146,7 @@ var store = { get: function(k, d){ try { var v = localStorage.getItem(k); return
 
 /* ── 앱 ── */
 var APPS = [
-  { id:'ppo', name:'폰플러스원', srv:'burum' }, { id:'wafa', name:'와파', srv:'burum' }, { id:'burum', name:'부름', srv:'burum' }, { id:'nureum', name:'누름', srv:'burum' }, { id:'baronu', name:'바로너', srv:'burum' },
+  { id:'ppo', name:'폰플러스원', srv:'burum' }, { id:'wafa', name:'와파', srv:'burum' }, { id:'burum', name:'부름', srv:'burum' }, { id:'nureum', name:'누름', srv:'burum' }, { id:'baronu', name:'바로너', srv:'burum' }, { id:'dj', name:'DJ 위브', srv:'burum' }, { id:'radio', name:'위브 라디오', srv:'burum' },   /* 🎵📻 2027-01-01 */
   { id:'garim', name:'가림콜', srv:'garim' }, { id:'baroka', name:'바로카', srv:'garim' }, { id:'dantok', name:'단톡방', srv:'garim' }, { id:'yaja', name:'야자타임공화국', srv:'garim' }, { id:'boss', name:'BOSS공화국', srv:'garim' }, { id:'dangol', name:'단골창구', srv:'garim' }, { id:'kfortune', name:'한국전통운세', srv:'allim' }, { id:'askdosa', name:'도사님께 물어봐', srv:'allim' },
   { id:'allim', name:'알림로또', srv:'allim', lotto:true }, { id:'paper', name:'PaperLotto', srv:'paper', lotto:true } ];
 var APP = {}; APPS.forEach(function(a){ APP[a.id] = a; });
@@ -156,6 +156,10 @@ var CH = { google:'구글 Play', apple:'애플 App Store', pg:'카드결제(PG)'
 
 /* ── 상품 이름 ── */
 var PN = {
+  dj_pass_250:'DJ 이용권 1년 · AI 250', dj_pass_600:'DJ 이용권 1년 · AI 600', dj_pass_1000:'DJ 이용권 1년 · AI 1,000', dj_pass_2000:'DJ 이용권 1년 · AI 2,000',
+  dj_ai_300:'AI 보충권 300', dj_ai_500:'AI 보충권 500', dj_ai_1000:'AI 보충권 1,000',
+  radio_open:'라디오 방송국 개설', radio_1m:'라디오 1개월', radio_12m:'라디오 12개월', radio_tracks_10:'내 곡 보관 10곡', radio_tracks_50:'내 곡 보관 50곡', radio_tracks_100:'내 곡 보관 100곡',
+  radio_star_10:'응원 별 10개', radio_star_50:'응원 별 50개', radio_star_100:'응원 별 100개', radio_star_500:'응원 별 500개',
   wafa_1m:'와파 구독 1개월', wafa_3m:'와파 구독 3개월', wafa_6m:'와파 구독 6개월', wafa_12m:'와파 구독 12개월', wafa_addon:'와파 보충권',
   wafa_number_5:'와파 번호(5)', wafa_number_4:'와파 번호(4)', wafa_number_3:'와파 번호(3)', wafa_number_extra:'와파 번호 하나 더',
   burum_plan_3m_a:'부름 이용권 3개월', burum_plan_3m:'부름 이용권 3개월', burum_plan_6m:'부름 이용권 6개월', burum_plan_12m:'부름 이용권 12개월',
@@ -211,7 +215,7 @@ var SRV = {
   garim: { name:'가림 서버', apps:'가림콜 · 바로카 · 단톡방 · 야자타임 · BOSS · 단골창구', url:'https://qmwaraittiurkynszjts.supabase.co',
            key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtd2FyYWl0dGl1cmt5bnN6anRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY3ODQ5OTUsImV4cCI6MjEwMjM2MDk5NX0.9Qr2vFzDCSKS54N6C5QN44BvCzIPTMQyVz7nX3GqT9Y',
            id:'이메일' },
-  burum: { name:'부름 서버', apps:'폰플러스원 · 와파 · 부름 · 누름 · 바로너', url:'https://azredlrnvsssfjytaotb.supabase.co',
+  burum: { name:'부름 서버', apps:'폰플러스원 · 와파 · 부름 · 누름 · 바로너 · DJ 위브 · 위브 라디오', url:'https://azredlrnvsssfjytaotb.supabase.co',
            key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF6cmVkbHJudnNzc2ZqeXRhb3RiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg0MDg1MjgsImV4cCI6MjEwMzk4NDUyOH0.2gTxzr54vRSZzFnyhLSd1Imv3OnwRBQs925CYeXdonI',
            id:'닉네임 또는 이메일' },
   paper: { name:'PaperLotto 서버', apps:'PaperLotto', url:'https://wzrqaozlbfyejsbvnrxk.supabase.co',
